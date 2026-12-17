@@ -72,7 +72,14 @@ function tab(id){
  ['home','history','import'].forEach(x=>
  document.getElementById(x).classList.toggle('hidden',x!==id));
 }
+
 const companies=[
+['欢猫驿站',/欢猫/],
+['兔喜生活',/兔喜/],
+['菜鸟驿站',/菜鸟/],
+['丰巢',/丰巢/],
+['妈妈驿站',/妈妈驿站/],
+['快宝驿站',/快宝/],
 ['顺丰速运',/顺丰|SF速运/],
 ['京东物流',/京东/],
 ['中国邮政',/邮政|EMS/],
@@ -81,12 +88,7 @@ const companies=[
 ['韵达快递',/韵达/],
 ['申通快递',/申通/],
 ['极兔速递',/极兔|J&T/],
-['德邦快递',/德邦/],
-['菜鸟驿站',/菜鸟/],
-['丰巢',/丰巢/],
-['兔喜生活',/兔喜/],
-['妈妈驿站',/妈妈驿站/],
-['快宝驿站',/快宝/]
+['德邦快递',/德邦/]
 ];
 
 function company(t){
@@ -111,9 +113,29 @@ function getCode(t){
  return valid.length?valid[valid.length-1]:null;
 }
 
+
 function address(t){
- const lines=t.split(/[\n，。；;]/);
- return lines.find(x=>/驿站|服务点|代收点|快递柜|丰巢|菜鸟|兔喜/.test(x))||'';
+  let s=t.replace(/\s+/g,' ').trim();
+
+  // 优先提取“到达/到”后面的地点
+  let m=s.match(
+    /(?:已到达|到达|已送达|送至|送到|请到|到)(.+?)(?=，|,|。|；|;|取件码|提货码|凭取件码|请凭|验证码|$)/
+  );
+
+  if(!m)return '';
+
+  let a=m[1].trim();
+
+  // 清除常见取件提示尾词
+  a=a.replace(/取您的快递.*$/,'');
+  a=a.replace(/请及时取件.*$/,'');
+
+  // 清理连续重复名称
+  a=a.replace(/(欢猫驿站)\1+/g,'$1');
+  a=a.replace(/(兔喜)\1+/g,'$1');
+  a=a.replace(/(B柜)\1+/g,'$1');
+
+  return a.trim();
 }
 
 function key(p){
