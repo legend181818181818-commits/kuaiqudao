@@ -1,0 +1,228 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>快取岛</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#0b1020;color:white;font-family:Arial,"PingFang SC",sans-serif}
+main{max-width:600px;margin:auto}
+h1{font-size:28px}
+.sub{color:#9aa8c2}
+nav{display:flex;gap:8px;margin:20px 0}
+button{border:0;border-radius:10px;padding:12px;background:#315fa8;color:white;font-weight:bold}
+nav button{flex:1}
+input,textarea{width:100%;padding:14px;border-radius:10px;background:#172238;color:white;border:1px solid #43516c;margin:8px 0}
+textarea{height:130px}
+.card{background:#172238;border:1px solid #33415e;border-radius:14px;padding:15px;margin:12px 0}
+.code{font-size:30px;font-weight:bold;margin:10px 0}
+.small{font-size:12px;color:#9aa8c2}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.green{background:#17694f}
+.gray{background:#39465e}
+.red{background:#813c4b}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>📦 快取岛</h1>
+<div class="sub">快递取件码智能管理 · 1.1</div>
+
+<nav>
+<button onclick="tab('home')">待取件</button>
+<button onclick="tab('history')">取件历史</button>
+<button onclick="tab('import')">导入短信</button>
+</nav>
+
+<section id="home">
+<h3>待取包裹 <span id="n1"></span></h3>
+<div id="active"></div>
+</section>
+
+<section id="history" class="hidden">
+<h3>取件历史 <span id="n2"></span></h3>
+<div id="old"></div>
+<button class="red" onclick="clearHistory()">清空历史</button>
+</section>
+
+<section id="import" class="hidden">
+<h3>短信导入</h3>
+<textarea id="sms" placeholder="粘贴快递短信内容……"></textarea>
+<button onclick="importSMS()">自动识别并导入</button>
+<p class="small">支持顺丰、京东、中通、圆通、韵达、申通、极兔、邮政、德邦、菜鸟、丰巢、兔喜等。</p>
+</section>
+</main>
+
+<script>
+const KEY='kuaiqudao_v11';
+let db;
+try{
+ db=JSON.parse(localStorage.getItem(KEY))||{active:[],history:[]};
+}catch(e){db={active:[],history:[]}}
+
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(db));
+ render();
+}
+function tab(id){
+ ['home','history','import'].forEach(x=>
+ document.getElementById(x).classList.toggle('hidden',x!==id));
+}
+const companies=[
+['顺丰速运',/顺丰|SF速运/],
+['京东物流',/京东/],
+['中国邮政',/邮政|EMS/],
+['中通快递',/中通/],
+['圆通速递',/圆通/],
+['韵达快递',/韵达/],
+['申通快递',/申通/],
+['极兔速递',/极兔|J&T/],
+['德邦快递',/德邦/],
+['菜鸟驿站',/菜鸟/],
+['丰巢',/丰巢/],
+['兔喜生活',/兔喜/],
+['妈妈驿站',/妈妈驿站/],
+['快宝驿站',/快宝/]
+];
+
+function company(t){
+ for(const [name,re] of companies){
+  if(re.test(t))return name;
+ }
+ return '其他快递/驿站';
+}
+
+function getCode(t){
+ const patterns=[
+ /(?:取件码|提货码|取货码|包裹码|开柜码|验证码|凭码)\s*[:：是为]?\s*([A-Z0-9]{4,8})/ig,
+ /(?:编号|尾号)\s*[:：]?\s*([A-Z0-9]{4,8})/ig
+ ];
+ for(const re of patterns){
+  const m=re.exec(t);
+  if(m)return m[1].toUpperCase();
+ }
+ const a=[...t.matchAll(/(?<!\d)(?:[A-Z]{0,2}\d{4,8}|\d{4,8}[A-Z]{0,2})(?!\d)/gi)];
+ const valid=a.map(x=>x[0].toUpperCase())
+ .filter(x=>!/^20\d{2}$/.test(x));
+ return valid.length?valid[valid.length-1]:null;
+}
+
+function address(t){
+ const lines=t.split(/[\n，。；;]/);
+ return lines.find(x=>/驿站|服务点|代收点|快递柜|丰巢|菜鸟|兔喜/.test(x))||'';
+}
+
+function key(p){
+ return p.company+'|'+p.code.toUpperCase().replace(/\s/g,'');
+}
+
+function importSMS(){
+ const text=document.getElementById('sms').value.trim();
+ if(!text){alert('请先输入短信');return}
+ const parts=text.split(/(?=【[^】]+】)|(?=您的包裹)|(?=包裹已到)|(?=取件码)/g);
+ let added=0,duplicate=0;
+ parts.forEach(t=>{
+  const code=getCode(t);
+  if(!code)return;
+  const p={
+   id:Date.now()+Math.random(),
+   company:company(t),
+   code:code,
+   address:address(t),
+   created:Date.now()
+  };
+  if([...db.active,...db.history].some(x=>key(x)===key(p))){
+   duplicate++;
+   return;
+  }
+  db.active.unshift(p);
+  added++;
+ });
+ save();
+ document.getElementById('sms').value='';
+ alert('导入完成：新增 '+added+' 条，重复跳过 '+duplicate+' 条');
+ tab('home');
+}
+
+function copyCode(code){
+ if(navigator.clipboard){
+  navigator.clipboard.writeText(code).then(()=>alert('取件码已复制'));
+ }else{
+  const x=document.createElement('textarea');
+  x.value=code;document.body.appendChild(x);
+  x.select();document.execCommand('copy');x.remove();
+  alert('已复制');
+ }
+}
+
+function picked(id){
+ const i=db.active.findIndex(x=>String(x.id)===String(id));
+ if(i<0)return;
+ const p=db.active.splice(i,1)[0];
+ p.picked=Date.now();
+ db.history.unshift(p);
+ save();
+}
+
+function restore(id){
+ const i=db.history.findIndex(x=>String(x.id)===String(id));
+ if(i<0)return;
+ const p=db.history.splice(i,1)[0];
+ delete p.picked;
+ db.active.unshift(p);
+ save();
+}
+
+function remove(id,h){
+ const a=h?db.history:db.active;
+ const i=a.findIndex(x=>String(x.id)===String(id));
+ if(i>=0){a.splice(i,1);save();}
+}
+
+function clearHistory(){
+ if(confirm('确定清空全部取件历史？')){
+  db.history=[];
+  save();
+ }
+}
+
+function card(p,h){
+ const time=new Date(h?p.picked:p.created).toLocaleString();
+ return `<div class="card">
+ <div class="small">${p.company} · ${h?'已取件':'待取件'}</div>
+ <div class="code">${p.code}</div>
+ <div>${p.address||''}</div>
+ <div class="small">${time}</div>
+ <div class="actions">
+ <button onclick="copyCode('${p.code}')">复制取件码</button>
+ ${h?
+ `<button class="gray" onclick="restore('${p.id}')">恢复待取</button>`:
+ `<button class="green" onclick="picked('${p.id}')">标记已取</button>`}
+ <button class="red" onclick="remove('${p.id}',${h})">删除</button>
+ </div></div>`;
+}
+
+function render(){
+ document.getElementById('n1').textContent='('+db.active.length+')';
+ document.getElementById('n2').textContent='('+db.history.length+')';
+ document.getElementById('active').innerHTML=
+ db.active.length?db.active.map(p=>card(p,false)).join(''):'<p class="small">暂无待取包裹</p>';
+ document.getElementById('old').innerHTML=
+ db.history.length?db.history.map(p=>card(p,true)).join(''):'<p class="small">暂无取件历史</p>';
+}
+
+const params=new URLSearchParams(location.search);
+const incoming=params.get('text')||params.get('import');
+if(incoming){
+ document.getElementById('sms').value=incoming;
+ tab('import');
+ history.replaceState({},'',location.pathname);
+}
+render();
+</script>
+</body>
+</html>
