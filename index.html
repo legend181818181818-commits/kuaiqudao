@@ -1,41 +1,125 @@
-快来拿快递 1.5 — index.html
-
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#111827">
-<title>快来拿快递 1.5</title>
+<title>快来拿快递 1.6</title>
 
 <style>
 *{box-sizing:border-box}
 
+:root{
+  --page:#0b1020;
+  --panel:#172238;
+  --border:#33415e;
+  --text:#ffffff;
+  --muted:#9aa8c2;
+  --input:#172238;
+  --clock:#172238;
+  --time:#101a2d;
+}
+
 body{
   margin:0;
   padding:20px;
-  background:#0b1020;
-  color:white;
+  background:var(--page);
+  color:var(--text);
   font-family:Arial,"PingFang SC",sans-serif;
+  transition:background .25s,color .25s;
 }
 
-main{max-width:600px;margin:auto}
+body.theme-blue{
+  --page:#0b1020;
+  --panel:#172238;
+  --border:#33415e;
+  --muted:#9aa8c2;
+  --input:#172238;
+  --clock:#172238;
+  --time:#101a2d;
+}
 
-h1{font-size:28px;margin-bottom:6px}
+body.theme-green{
+  --page:#071c19;
+  --panel:#12332b;
+  --border:#28634e;
+  --muted:#a5c8b8;
+  --input:#12332b;
+  --clock:#12332b;
+  --time:#0b2921;
+}
 
-.sub{color:#9aa8c2}
+body.theme-pink{
+  --page:#291725;
+  --panel:#45283c;
+  --border:#75445f;
+  --muted:#e1b9d0;
+  --input:#45283c;
+  --clock:#45283c;
+  --time:#351d2e;
+}
+
+body.theme-ocean{
+  --page:#071b2c;
+  --panel:#12344c;
+  --border:#28617d;
+  --muted:#a5c9dc;
+  --input:#12344c;
+  --clock:#12344c;
+  --time:#0b293e;
+}
+
+body.theme-black{
+  --page:#080808;
+  --panel:#191919;
+  --border:#383838;
+  --muted:#aaaaaa;
+  --input:#191919;
+  --clock:#191919;
+  --time:#111111;
+}
+
+main{
+  max-width:600px;
+  margin:auto;
+}
+
+.header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+
+h1{
+  font-size:26px;
+  margin:0 0 6px;
+}
+
+.sub{color:var(--muted)}
+
+.settings-button{
+  flex-shrink:0;
+  width:46px;
+  height:46px;
+  padding:0;
+  border-radius:13px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  font-size:23px;
+}
 
 .clock{
   margin-top:18px;
   padding:20px;
-  background:#172238;
-  border:1px solid #33415e;
+  background:var(--clock);
+  border:1px solid var(--border);
   border-radius:16px;
   text-align:center;
 }
 
 #clockDate{
-  color:#9aa8c2;
+  color:var(--muted);
   font-size:14px;
   margin-bottom:8px;
 }
@@ -48,7 +132,8 @@ h1{font-size:28px;margin-bottom:6px}
 }
 
 .clock-label{
-  color:#71809c;
+  color:var(--muted);
+  opacity:.75;
   font-size:10px;
   margin-top:8px;
   letter-spacing:2px;
@@ -68,6 +153,7 @@ button{
   color:white;
   font-weight:bold;
   cursor:pointer;
+  font-size:14px;
 }
 
 nav button{
@@ -77,22 +163,25 @@ nav button{
 
 nav button.active{background:#17694f}
 
-input,textarea{
+input,textarea,select{
   width:100%;
   padding:14px;
   border-radius:10px;
-  background:#172238;
-  color:white;
-  border:1px solid #43516c;
+  background:var(--input);
+  color:var(--text);
+  border:1px solid var(--border);
   margin:8px 0;
   font-size:16px;
 }
 
-textarea{height:160px;resize:vertical}
+textarea{
+  height:160px;
+  resize:vertical;
+}
 
 .card{
-  background:#172238;
-  border:1px solid #33415e;
+  background:var(--panel);
+  border:1px solid var(--border);
   border-radius:14px;
   padding:15px;
   margin:12px 0;
@@ -107,7 +196,7 @@ textarea{height:160px;resize:vertical}
 
 .small{
   font-size:12px;
-  color:#9aa8c2;
+  color:var(--muted);
 }
 
 .actions{
@@ -124,7 +213,7 @@ textarea{height:160px;resize:vertical}
 .hidden{display:none!important}
 
 .empty{
-  color:#9aa8c2;
+  color:var(--muted);
   font-size:14px;
 }
 
@@ -132,12 +221,12 @@ textarea{height:160px;resize:vertical}
   margin-top:12px;
   padding:12px;
   border-radius:10px;
-  background:#101a2d;
+  background:var(--time);
 }
 
 .time-label{
   font-size:12px;
-  color:#9aa8c2;
+  color:var(--muted);
   margin-bottom:5px;
 }
 
@@ -186,57 +275,185 @@ textarea{height:160px;resize:vertical}
 }
 
 button:active{opacity:.8}
+
+/* 设置弹窗 */
+.settings-overlay{
+  position:fixed;
+  inset:0;
+  z-index:1000;
+  background:rgba(0,0,0,.72);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+}
+
+.settings-panel{
+  width:100%;
+  max-width:420px;
+  max-height:85vh;
+  overflow-y:auto;
+  padding:20px;
+  border-radius:18px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  box-shadow:0 15px 50px rgba(0,0,0,.4);
+}
+
+.settings-title{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:20px;
+}
+
+.settings-title h2{
+  margin:0;
+  font-size:21px;
+}
+
+.close-button{
+  width:38px;
+  height:38px;
+  padding:0;
+  background:#39465e;
+  font-size:20px;
+}
+
+.setting-label{
+  font-size:14px;
+  font-weight:bold;
+  margin:18px 0 10px;
+}
+
+.theme-list{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+}
+
+.theme-option{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:12px;
+  border-radius:10px;
+  border:2px solid var(--border);
+  background:var(--time);
+  color:var(--text);
+  text-align:left;
+}
+
+.theme-option.selected{
+  border-color:#42a5ff;
+  background:rgba(49,95,168,.3);
+}
+
+.theme-dot{
+  width:24px;
+  height:24px;
+  border-radius:50%;
+  flex-shrink:0;
+  border:1px solid rgba(255,255,255,.3);
+}
+
+.dot-blue{background:#0b1020}
+.dot-green{background:#17694f}
+.dot-pink{background:#d77eae}
+.dot-ocean{background:#1686bd}
+.dot-black{background:#080808}
+
+.language-options{
+  display:flex;
+  gap:10px;
+}
+
+.language-options button{
+  flex:1;
+  background:#39465e;
+}
+
+.language-options button.selected{
+  background:#17694f;
+}
+
+.settings-note{
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.6;
+  margin-top:20px;
+}
 </style>
 </head>
 
-<body>
+<body class="theme-blue">
 <main>
 
-<h1>📦 快来拿快递</h1>
-<div class="sub">快递取件码智能管理 · 1.5</div>
+<div class="header">
+  <div>
+    <h1>📦 <span data-i18n="appName">快来拿快递</span></h1>
+    <div class="sub" id="subtitle">快递取件码智能管理 · 1.6</div>
+  </div>
+
+  <button type="button"
+    class="settings-button"
+    id="settingsButton"
+    aria-label="设置"
+    onclick="openSettings()">⚙️</button>
+</div>
 
 <!-- 实时时钟 -->
 <div class="clock">
   <div id="clockDate">正在获取日期</div>
   <div id="clockTime">00:00:00</div>
-  <div class="clock-label">LOCAL TIME · 实时时钟</div>
+  <div class="clock-label" data-i18n="clockLabel">
+    LOCAL TIME · 实时时钟
+  </div>
 </div>
 
 <nav>
   <button type="button" class="active"
-    onclick="tab('home',this)">待取件</button>
+    onclick="tab('home',this)" data-i18n="tabHome">待取件</button>
 
   <button type="button"
-    onclick="tab('history',this)">取件历史</button>
+    onclick="tab('history',this)" data-i18n="tabHistory">取件历史</button>
 
   <button type="button"
-    onclick="tab('import',this)">导入短信</button>
+    onclick="tab('import',this)" data-i18n="tabImport">导入短信</button>
 </nav>
 
 <section id="home">
-  <h3>待取包裹 <span id="n1">(0)</span></h3>
+  <h3><span data-i18n="pendingTitle">待取包裹</span>
+    <span id="n1">(0)</span>
+  </h3>
   <div id="active"></div>
 </section>
 
 <section id="history" class="hidden">
-  <h3>取件历史 <span id="n2">(0)</span></h3>
+  <h3><span data-i18n="historyTitle">取件历史</span>
+    <span id="n2">(0)</span>
+  </h3>
   <div id="old"></div>
-  <button type="button" class="red" onclick="clearHistory()">
+
+  <button type="button" class="red"
+    onclick="clearHistory()" data-i18n="clearHistory">
     清空历史
   </button>
 </section>
 
 <section id="import" class="hidden">
-  <h3>短信导入</h3>
+  <h3 data-i18n="importTitle">短信导入</h3>
 
   <textarea id="sms"
+    data-i18n-placeholder="smsPlaceholder"
     placeholder="粘贴快递短信内容，可以一次粘贴多条短信……"></textarea>
 
-  <button type="button" onclick="importSMS()">
+  <button type="button" onclick="importSMS()"
+    data-i18n="importButton">
     自动识别并导入
   </button>
 
-  <p class="small">
+  <p class="small" data-i18n="supported">
     支持妈妈驿站、韵达超市、巧目快派、丰巢、兔喜生活、
     欢猫驿站、顺丰、京东、中通、圆通、申通、极兔、
     邮政、德邦、菜鸟等。
@@ -245,10 +462,83 @@ button:active{opacity:.8}
 
 </main>
 
+<!-- 设置弹窗 -->
+<div id="settingsOverlay" class="settings-overlay hidden"
+  onclick="overlayClick(event)">
+
+  <div class="settings-panel">
+
+    <div class="settings-title">
+      <h2 data-i18n="settingsTitle">⚙️ 设置</h2>
+      <button type="button" class="close-button"
+        onclick="closeSettings()">×</button>
+    </div>
+
+    <div class="setting-label" data-i18n="backgroundTitle">
+      🎨 更换背景
+    </div>
+
+    <div class="theme-list">
+
+      <button type="button" class="theme-option"
+        data-theme-choice="blue" onclick="setTheme('blue')">
+        <span class="theme-dot dot-blue"></span>
+        <span data-i18n="themeBlue">星空深蓝</span>
+      </button>
+
+      <button type="button" class="theme-option"
+        data-theme-choice="green" onclick="setTheme('green')">
+        <span class="theme-dot dot-green"></span>
+        <span data-i18n="themeGreen">清新绿色</span>
+      </button>
+
+      <button type="button" class="theme-option"
+        data-theme-choice="pink" onclick="setTheme('pink')">
+        <span class="theme-dot dot-pink"></span>
+        <span data-i18n="themePink">樱花粉色</span>
+      </button>
+
+      <button type="button" class="theme-option"
+        data-theme-choice="ocean" onclick="setTheme('ocean')">
+        <span class="theme-dot dot-ocean"></span>
+        <span data-i18n="themeOcean">海洋蓝色</span>
+      </button>
+
+      <button type="button" class="theme-option"
+        data-theme-choice="black" onclick="setTheme('black')">
+        <span class="theme-dot dot-black"></span>
+        <span data-i18n="themeBlack">夜间黑色</span>
+      </button>
+
+    </div>
+
+    <div class="setting-label" data-i18n="languageTitle">
+      🌐 语言 / Language
+    </div>
+
+    <div class="language-options">
+      <button type="button" id="langZh"
+        onclick="setLanguage('zh')">简体中文</button>
+
+      <button type="button" id="langEn"
+        onclick="setLanguage('en')">English</button>
+    </div>
+
+    <div class="settings-note" data-i18n="settingsNote">
+      设置会自动保存，下次打开网页仍然生效。
+    </div>
+
+  </div>
+</div>
+
 <script>
 (function(){
 
 'use strict';
+
+/* =========================
+   原有快递数据存储
+========================= */
 
 var KEY='kuaiqudao_v11';
 var db;
@@ -267,23 +557,298 @@ try{
   db={active:[],history:[]};
 }
 
-// 保存数据
+/* =========================
+   新增设置存储
+   与快递数据分开保存
+========================= */
+
+var SETTINGS_KEY='kuaiqudao_settings_v16';
+
+var settings={
+  theme:'blue',
+  language:'zh'
+};
+
+try{
+  var savedSettings=JSON.parse(
+    localStorage.getItem(SETTINGS_KEY)
+  );
+
+  if(savedSettings && typeof savedSettings==='object'){
+    if(['blue','green','pink','ocean','black'].indexOf(savedSettings.theme)>=0){
+      settings.theme=savedSettings.theme;
+    }
+
+    if(['zh','en'].indexOf(savedSettings.language)>=0){
+      settings.language=savedSettings.language;
+    }
+  }
+}catch(e){}
+
+/* =========================
+   中英文语言包
+========================= */
+
+var translations={
+
+zh:{
+  appName:'快来拿快递',
+  subtitle:'快递取件码智能管理 · 1.6',
+  clockLabel:'LOCAL TIME · 实时时钟',
+  tabHome:'待取件',
+  tabHistory:'取件历史',
+  tabImport:'导入短信',
+  pendingTitle:'待取包裹',
+  historyTitle:'取件历史',
+  clearHistory:'清空历史',
+  importTitle:'短信导入',
+  smsPlaceholder:'粘贴快递短信内容，可以一次粘贴多条短信……',
+  importButton:'自动识别并导入',
+  supported:'支持妈妈驿站、韵达超市、巧目快派、丰巢、兔喜生活、欢猫驿站、顺丰、京东、中通、圆通、申通、极兔、邮政、德邦、菜鸟等。',
+  settingsTitle:'⚙️ 设置',
+  backgroundTitle:'🎨 更换背景',
+  languageTitle:'🌐 语言 / Language',
+  themeBlue:'星空深蓝',
+  themeGreen:'清新绿色',
+  themePink:'樱花粉色',
+  themeOcean:'海洋蓝色',
+  themeBlack:'夜间黑色',
+  settingsNote:'设置会自动保存，下次打开网页仍然生效。',
+  dateLocale:'zh-CN',
+  weekday:'星期',
+  weekDays:['日','一','二','三','四','五','六'],
+  normal:'正常',
+  warning:'注意取件',
+  overdue:'超时提醒',
+  pickedStatus:'已取件',
+  noPending:'暂无待取包裹',
+  noHistory:'暂无取件历史',
+  storageError:'保存失败，请检查浏览器存储空间或隐私设置',
+  inputRequired:'请先输入短信',
+  imported:'导入完成！',
+  added:'新增',
+  duplicate:'重复跳过',
+  invalid:'未识别',
+  item:'条',
+  copy:'复制取件码',
+  copied:'取件码已复制',
+  copyFailed:'复制失败，请手动复制：',
+  restore:'恢复待取',
+  picked:'标记已取',
+  delete:'删除',
+  confirmClear:'确定清空全部取件历史？',
+  day:'天',
+  hour:'小时',
+  minute:'分',
+  inboundTime:'入库时间',
+  elapsedTime:'已入库时长',
+  settingsButton:'设置'
+},
+
+en:{
+  appName:'Get My Parcel',
+  subtitle:'Smart Parcel Code Manager · 1.6',
+  clockLabel:'LOCAL TIME · LIVE CLOCK',
+  tabHome:'Pending',
+  tabHistory:'History',
+  tabImport:'Import SMS',
+  pendingTitle:'Pending Parcels',
+  historyTitle:'Parcel History',
+  clearHistory:'Clear History',
+  importTitle:'Import SMS',
+  smsPlaceholder:'Paste delivery SMS here. Multiple messages are supported...',
+  importButton:'Recognize & Import',
+  supported:'Supports Mama Station, Yunda, Fengchao, Rabbit Joy, SF Express, JD, ZTO, YTO, STO, J&T, China Post, Deppon and more.',
+  settingsTitle:'⚙️ Settings',
+  backgroundTitle:'🎨 Background',
+  languageTitle:'🌐 Language',
+  themeBlue:'Starry Blue',
+  themeGreen:'Fresh Green',
+  themePink:'Cherry Blossom',
+  themeOcean:'Ocean Blue',
+  themeBlack:'Night Black',
+  settingsNote:'Your settings are saved automatically and restored next time.',
+  dateLocale:'en-US',
+  weekday:'',
+  weekDays:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
+  normal:'Normal',
+  warning:'Pickup Reminder',
+  overdue:'Overdue',
+  pickedStatus:'Picked Up',
+  noPending:'No pending parcels',
+  noHistory:'No parcel history',
+  storageError:'Save failed. Please check browser storage or privacy settings.',
+  inputRequired:'Please enter an SMS message first.',
+  imported:'Import complete!',
+  added:'Added',
+  duplicate:'Duplicates skipped',
+  invalid:'Not recognized',
+  item:'',
+  copy:'Copy Code',
+  copied:'Pickup code copied',
+  copyFailed:'Copy failed. Please copy manually: ',
+  restore:'Restore',
+  picked:'Mark Picked Up',
+  delete:'Delete',
+  confirmClear:'Clear all parcel history?',
+  day:'d ',
+  hour:'h ',
+  minute:'m',
+  inboundTime:'Arrival Time',
+  elapsedTime:'Time in Storage',
+  settingsButton:'Settings'
+};
+
+function tr(key){
+  var pack=translations[settings.language]||translations.zh;
+  return pack[key]!==undefined?pack[key]:key;
+}
+
+/* =========================
+   保存设置
+========================= */
+
+function saveSettings(){
+  try{
+    localStorage.setItem(
+      SETTINGS_KEY,
+      JSON.stringify(settings)
+    );
+  }catch(e){}
+}
+
+/* =========================
+   应用背景
+========================= */
+
+function applyTheme(){
+
+  document.body.className='theme-'+settings.theme;
+
+  var buttons=document.querySelectorAll('[data-theme-choice]');
+
+  buttons.forEach(function(button){
+    button.classList.toggle(
+      'selected',
+      button.getAttribute('data-theme-choice')===settings.theme
+    );
+  });
+}
+
+window.setTheme=function(theme){
+
+  if(['blue','green','pink','ocean','black'].indexOf(theme)<0)return;
+
+  settings.theme=theme;
+
+  applyTheme();
+  saveSettings();
+};
+
+/* =========================
+   应用语言
+========================= */
+
+function applyLanguage(){
+
+  document.documentElement.lang=
+    settings.language==='en'?'en':'zh-CN';
+
+  document.querySelectorAll('[data-i18n]').forEach(function(el){
+
+    var key=el.getAttribute('data-i18n');
+
+    if(translations[settings.language][key]!==undefined){
+      el.textContent=tr(key);
+    }
+  });
+
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(function(el){
+
+    var key=el.getAttribute('data-i18n-placeholder');
+
+    el.placeholder=tr(key);
+  });
+
+  document.getElementById('subtitle').textContent=tr('subtitle');
+
+  document.getElementById('settingsButton').setAttribute(
+    'aria-label',
+    tr('settingsButton')
+  );
+
+  document.getElementById('langZh').classList.toggle(
+    'selected',
+    settings.language==='zh'
+  );
+
+  document.getElementById('langEn').classList.toggle(
+    'selected',
+    settings.language==='en'
+  );
+
+  updateClock();
+  render();
+}
+
+window.setLanguage=function(language){
+
+  if(language!=='zh' && language!=='en')return;
+
+  settings.language=language;
+
+  saveSettings();
+  applyLanguage();
+};
+
+/* =========================
+   设置弹窗
+========================= */
+
+window.openSettings=function(){
+
+  document.getElementById('settingsOverlay')
+    .classList.remove('hidden');
+};
+
+window.closeSettings=function(){
+
+  document.getElementById('settingsOverlay')
+    .classList.add('hidden');
+};
+
+window.overlayClick=function(event){
+
+  if(event.target.id==='settingsOverlay'){
+    closeSettings();
+  }
+};
+
+applyTheme();
+
+/* =========================
+   保存快递数据
+========================= */
+
 function save(){
+
   try{
     localStorage.setItem(KEY,JSON.stringify(db));
   }catch(e){
-    alert('保存失败，请检查浏览器存储空间或隐私设置');
+    alert(tr('storageError'));
   }
 
   render();
 }
 
-// 时间补零
+/* =========================
+   时间工具
+========================= */
+
 function two(n){
   return n<10?'0'+n:String(n);
 }
 
-// 实时时钟
 function updateClock(){
 
   var now=new Date();
@@ -293,13 +858,25 @@ function updateClock(){
 
   if(!date || !time)return;
 
-  var weekdays='日一二三四五六';
+  var weekdays=translations[settings.language].weekDays;
 
-  date.textContent=
-    now.getFullYear()+'年'+
-    (now.getMonth()+1)+'月'+
-    now.getDate()+'日 星期'+
-    weekdays.charAt(now.getDay());
+  if(settings.language==='zh'){
+
+    date.textContent=
+      now.getFullYear()+'年'+
+      (now.getMonth()+1)+'月'+
+      now.getDate()+'日 星期'+
+      weekdays[now.getDay()];
+
+  }else{
+
+    date.textContent=now.toLocaleDateString('en-US',{
+      year:'numeric',
+      month:'long',
+      day:'numeric',
+      weekday:'long'
+    });
+  }
 
   time.textContent=
     two(now.getHours())+':'+
@@ -310,14 +887,16 @@ function updateClock(){
 updateClock();
 setInterval(updateClock,1000);
 
-// 页面切换
+/* =========================
+   页面切换
+========================= */
+
 window.tab=function(id,btn){
 
   var ids=['home','history','import'];
   var buttons=document.querySelectorAll('nav button');
-  var i;
 
-  for(i=0;i<ids.length;i++){
+  for(var i=0;i<ids.length;i++){
 
     var el=document.getElementById(ids[i]);
 
@@ -328,8 +907,8 @@ window.tab=function(id,btn){
     }
   }
 
-  for(i=0;i<buttons.length;i++){
-    buttons[i].classList.remove('active');
+  for(var j=0;j<buttons.length;j++){
+    buttons[j].classList.remove('active');
   }
 
   if(btn){
@@ -343,7 +922,10 @@ window.tab=function(id,btn){
   }
 };
 
-// 平台识别
+/* =========================
+   平台识别
+========================= */
+
 function getPlatform(t){
 
   var m=t.match(/^\s*【([^】]+)】/);
@@ -374,9 +956,7 @@ function companyFallback(t){
     ['德邦快递',/德邦/]
   ];
 
-  var i;
-
-  for(i=0;i<companies.length;i++){
+  for(var i=0;i<companies.length;i++){
 
     if(companies[i][1].test(t)){
       return companies[i][0];
@@ -386,7 +966,10 @@ function companyFallback(t){
   return '其他快递/驿站';
 }
 
-// 取件码识别
+/* =========================
+   取件码识别
+========================= */
+
 function getCode(t){
 
   var patterns=[
@@ -395,31 +978,28 @@ function getCode(t){
     /(?:凭)\s*([A-Z]{1,3}-\d{2,}|[A-Z]?\d{1,2}-\d{2,})\s*取件/i
   ];
 
-  var i,m;
+  for(var i=0;i<patterns.length;i++){
 
-  for(i=0;i<patterns.length;i++){
-
-    m=t.match(patterns[i]);
+    var m=t.match(patterns[i]);
 
     if(m){
       return m[1].replace(/\s+/g,'').toUpperCase();
     }
   }
 
-  // 兜底识别
   var matches=t.match(
     /[A-Z]{1,2}-\d{2,}|\d{1,2}-\d{2,}|[A-Z]{0,2}\d{6,10}|\d{6,10}[A-Z]{0,2}/gi
   )||[];
 
   var valid=[];
 
-  for(i=0;i<matches.length;i++){
+  for(var j=0;j<matches.length;j++){
 
-    var value=matches[i].toUpperCase();
+    var value=matches[j].toUpperCase();
 
     if(/^20\d{2}$/.test(value))continue;
 
-    var pos=t.indexOf(matches[i]);
+    var pos=t.indexOf(matches[j]);
 
     var before=t.substring(Math.max(0,pos-5),pos);
 
@@ -431,7 +1011,10 @@ function getCode(t){
   return valid.length?valid[0]:null;
 }
 
-// 地址清理
+/* =========================
+   地址清理
+========================= */
+
 function cleanAddress(a){
 
   return a
@@ -445,7 +1028,10 @@ function cleanAddress(a){
     .trim();
 }
 
-// 地址识别
+/* =========================
+   地址识别
+========================= */
+
 function address(t){
 
   var patterns=[
@@ -454,11 +1040,9 @@ function address(t){
     /到\s*([^，,。；;\n]+?)(?:取件码|取货码|提货码|请凭|凭[A-Z0-9-]+|取您的快递|取件|快递员|p\.fcbox\.com|$)/
   ];
 
-  var i,m;
+  for(var i=0;i<patterns.length;i++){
 
-  for(i=0;i<patterns.length;i++){
-
-    m=t.match(patterns[i]);
+    var m=t.match(patterns[i]);
 
     if(m && m[1]){
 
@@ -479,14 +1063,20 @@ function address(t){
   return '';
 }
 
-// 重复判断
+/* =========================
+   重复判断
+========================= */
+
 function key(p){
 
   return p.company+'|'+
     p.code.toUpperCase().replace(/\s/g,'');
 }
 
-// 多条短信分拆
+/* =========================
+   多条短信分拆
+========================= */
+
 function splitSMS(text){
 
   return text.split(/(?=【[^】]+】)/g).filter(function(x){
@@ -494,14 +1084,17 @@ function splitSMS(text){
   });
 }
 
-// 导入短信
+/* =========================
+   导入短信
+========================= */
+
 window.importSMS=function(){
 
   var input=document.getElementById('sms');
   var text=input.value.trim();
 
   if(!text){
-    alert('请先输入短信');
+    alert(tr('inputRequired'));
     return;
   }
 
@@ -556,21 +1149,25 @@ window.importSMS=function(){
   input.value='';
 
   alert(
-    '导入完成！\n新增：'+added+
-    ' 条\n重复跳过：'+duplicate+
-    ' 条\n未识别：'+invalid+' 条'
+    tr('imported')+'\n'+
+    tr('added')+'：'+added+' '+tr('item')+'\n'+
+    tr('duplicate')+'：'+duplicate+' '+tr('item')+'\n'+
+    tr('invalid')+'：'+invalid+' '+tr('item')
   );
 
   window.tab('home');
 };
 
-// 复制取件码
+/* =========================
+   复制取件码
+========================= */
+
 window.copyCode=function(code){
 
   if(navigator.clipboard && window.isSecureContext){
 
     navigator.clipboard.writeText(code).then(function(){
-      alert('取件码已复制');
+      alert(tr('copied'));
     },function(){
       fallbackCopy(code);
     });
@@ -590,15 +1187,18 @@ function fallbackCopy(code){
 
   try{
     document.execCommand('copy');
-    alert('取件码已复制');
+    alert(tr('copied'));
   }catch(e){
-    alert('复制失败，请手动复制：'+code);
+    alert(tr('copyFailed')+code);
   }
 
   document.body.removeChild(x);
 };
 
-// 标记已取
+/* =========================
+   标记已取
+========================= */
+
 window.picked=function(id){
 
   var i;
@@ -619,7 +1219,10 @@ window.picked=function(id){
   save();
 };
 
-// 恢复待取
+/* =========================
+   恢复待取
+========================= */
+
 window.restore=function(id){
 
   var i;
@@ -640,7 +1243,10 @@ window.restore=function(id){
   save();
 };
 
-// 删除
+/* =========================
+   删除
+========================= */
+
 window.remove=function(id,h){
 
   var a=h?db.history:db.active;
@@ -659,10 +1265,13 @@ window.remove=function(id,h){
   }
 };
 
-// 清空历史
+/* =========================
+   清空历史
+========================= */
+
 window.clearHistory=function(){
 
-  if(confirm('确定清空全部取件历史？')){
+  if(confirm(tr('confirmClear'))){
 
     db.history=[];
 
@@ -670,7 +1279,10 @@ window.clearHistory=function(){
   }
 };
 
-// HTML安全处理
+/* =========================
+   HTML安全处理
+========================= */
+
 function escapeHTML(value){
 
   return String(value===undefined?'':value).replace(/[&<>"']/g,function(ch){
@@ -687,7 +1299,10 @@ function escapeHTML(value){
   });
 }
 
-// 时长计算
+/* =========================
+   时长计算
+========================= */
+
 function getDuration(start,end){
 
   var diff=Math.max(0,end-start);
@@ -702,27 +1317,33 @@ function getDuration(start,end){
 
   var result='';
 
-  if(days>0){
-    result+=days+'天';
-  }
+  if(settings.language==='zh'){
 
-  if(hours>0 || days>0){
-    result+=hours+'小时';
-  }
+    if(days>0)result+=days+'天';
+    if(hours>0 || days>0)result+=hours+'小时';
+    result+=minutes+'分';
 
-  result+=minutes+'分';
+  }else{
+
+    if(days>0)result+=days+'d ';
+    if(hours>0 || days>0)result+=hours+'h ';
+    result+=minutes+'m';
+  }
 
   return result;
 }
 
-// 获取颜色等级
+/* =========================
+   获取颜色等级
+========================= */
+
 function getLevel(start,end){
 
   var hours=(end-start)/3600000;
 
   if(hours<12){
     return {
-      name:'正常',
+      name:tr('normal'),
       css:'level-green',
       status:'status-green'
     };
@@ -730,20 +1351,23 @@ function getLevel(start,end){
 
   if(hours<=24){
     return {
-      name:'注意取件',
+      name:tr('warning'),
       css:'level-yellow',
       status:'status-yellow'
     };
   }
 
   return {
-    name:'超时提醒',
+    name:tr('overdue'),
     css:'level-red',
     status:'status-red'
   };
 }
 
-// 显示包裹卡片
+/* =========================
+   显示包裹卡片
+========================= */
+
 function card(p,h){
 
   var start=Number(p.created)||Date.now();
@@ -754,7 +1378,9 @@ function card(p,h){
 
   var elapsed=getDuration(start,end);
 
-  var time=new Date(start).toLocaleString();
+  var time=new Date(start).toLocaleString(
+    settings.language==='en'?'en-US':'zh-CN'
+  );
 
   var company=escapeHTML(p.company);
   var code=escapeHTML(p.code);
@@ -762,7 +1388,7 @@ function card(p,h){
   var id=escapeHTML(p.id);
 
   var status=h?
-    '<span class="status '+level.status+'">已取件</span>':
+    '<span class="status '+level.status+'">'+tr('pickedStatus')+'</span>':
     '<span class="status '+level.status+'">'+level.name+'</span>';
 
   return '<div class="card">'+
@@ -775,11 +1401,11 @@ function card(p,h){
 
     '<div class="time-info '+level.css+'">'+
 
-      '<div class="time-label">入库时间</div>'+
+      '<div class="time-label">'+tr('inboundTime')+'</div>'+
 
       '<div>'+escapeHTML(time)+'</div>'+
 
-      '<div class="time-label" style="margin-top:10px">已入库时长</div>'+
+      '<div class="time-label" style="margin-top:10px">'+tr('elapsedTime')+'</div>'+
 
       '<div class="elapsed">'+escapeHTML(elapsed)+'</div>'+
 
@@ -787,24 +1413,27 @@ function card(p,h){
 
     '<div class="actions">'+
 
-    '<button type="button" onclick="copyCode(\''+code+'\')">复制取件码</button>'+
+    '<button type="button" onclick="copyCode(\''+code+'\')">'+tr('copy')+'</button>'+
 
     (h?
 
-      '<button type="button" class="gray" onclick="restore(\''+id+'\')">恢复待取</button>':
+      '<button type="button" class="gray" onclick="restore(\''+id+'\')">'+tr('restore')+'</button>':
 
-      '<button type="button" class="green" onclick="picked(\''+id+'\')">标记已取</button>'
+      '<button type="button" class="green" onclick="picked(\''+id+'\')">'+tr('picked')+'</button>'
 
     )+
 
-    '<button type="button" class="red" onclick="remove(\''+id+'\','+h+')">删除</button>'+
+    '<button type="button" class="red" onclick="remove(\''+id+'\','+h+')">'+tr('delete')+'</button>'+
 
     '</div>'+
 
     '</div>';
 }
 
-// 页面刷新
+/* =========================
+   页面刷新
+========================= */
+
 function render(){
 
   document.getElementById('n1').textContent='('+db.active.length+')';
@@ -819,7 +1448,7 @@ function render(){
       return card(p,false);
     }).join(''):
 
-    '<p class="empty">暂无待取包裹</p>';
+    '<p class="empty">'+tr('noPending')+'</p>';
 
   document.getElementById('old').innerHTML=
 
@@ -829,17 +1458,21 @@ function render(){
       return card(p,true);
     }).join(''):
 
-    '<p class="empty">暂无取件历史</p>';
+    '<p class="empty">'+tr('noHistory')+'</p>';
 }
 
-// 每分钟更新一次入库时长
+/* =========================
+   每分钟更新入库时长
+========================= */
+
 setInterval(function(){
-
   render();
-
 },60000);
 
-// 快捷指令导入
+/* =========================
+   快捷指令导入
+========================= */
+
 var incoming='';
 
 try{
@@ -859,6 +1492,12 @@ if(incoming){
   window.history.replaceState({},'',window.location.pathname);
 }
 
+/* =========================
+   初始化
+========================= */
+
+applyLanguage();
+applyTheme();
 render();
 
 })();
