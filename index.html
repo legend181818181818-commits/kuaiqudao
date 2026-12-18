@@ -1,868 +1,849 @@
-快来拿快递 1.5 — index.html
-
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#111827">
-<title>快来拿快递 1.5</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101827">
+<title>快来拿快递 1.7</title>
 <style>
 *{box-sizing:border-box}
-
+:root{
+  --bg:#101827;
+  --panel:rgba(24,37,57,.88);
+  --panel2:rgba(35,51,74,.88);
+  --text:#f4f7fb;
+  --muted:#aab7c9;
+  --blue:#4d9cff;
+}
 body{
   margin:0;
-  padding:20px;
-  background:#0b1020;
+  min-height:100vh;
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:var(--bg);
+  background-size:cover;
+  background-position:center;
+  background-attachment:fixed;
+}
+body:before{
+  content:"";
+  position:fixed;
+  inset:0;
+  background:rgba(5,12,24,.72);
+  z-index:-1;
+}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.app{
+  width:100%;
+  max-width:600px;
+  margin:auto;
+  padding:18px 15px 35px;
+}
+.header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin:4px 0 12px;
+}
+.logo{
+  font-size:23px;
+  font-weight:800;
+  letter-spacing:1px;
+}
+.version{
+  color:var(--muted);
+  font-size:11px;
+  margin-top:4px;
+}
+.icon-btn{
+  width:42px;
+  height:42px;
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:14px;
   color:white;
-  font-family:Arial,"PingFang SC",sans-serif;
+  background:rgba(255,255,255,.1);
+  font-size:21px;
 }
-
-main{max-width:600px;margin:auto}
-
-h1{font-size:28px;margin-bottom:6px}
-
-.sub{color:#9aa8c2}
-
-.clock{
-  margin-top:18px;
-  padding:20px;
-  background:#172238;
-  border:1px solid #33415e;
-  border-radius:16px;
+.clock-box{
+  position:relative;
   text-align:center;
+  padding:24px 8px 22px;
+  margin:12px 0 18px;
+  border-radius:22px;
+  background:rgba(17,29,47,.72);
+  border:1px solid rgba(255,255,255,.09);
+  backdrop-filter:blur(12px);
 }
-
-#clockDate{
-  color:#9aa8c2;
-  font-size:14px;
-  margin-bottom:8px;
-}
-
-#clockTime{
-  font-size:38px;
-  font-weight:bold;
+.clock-date{font-size:13px;color:#b7c5d8}
+.clock-time{
+  font-size:36px;
+  font-weight:750;
   letter-spacing:2px;
+  margin-top:8px;
   font-variant-numeric:tabular-nums;
 }
-
-.clock-label{
-  color:#71809c;
-  font-size:10px;
-  margin-top:8px;
-  letter-spacing:2px;
-}
-
-nav{
-  display:flex;
-  gap:8px;
-  margin:20px 0;
-}
-
-button{
+.import-clock-btn{
+  position:absolute;
+  right:12px;
+  top:12px;
   border:0;
   border-radius:10px;
-  padding:12px;
-  background:#315fa8;
+  padding:8px 11px;
+  background:#287de0;
   color:white;
-  font-weight:bold;
-  cursor:pointer;
+  font-size:12px;
+  font-weight:700;
 }
-
-nav button{
+.nav{
+  display:flex;
+  gap:10px;
+  margin-bottom:18px;
+}
+.nav button{
   flex:1;
-  padding:12px 6px;
+  padding:13px 8px;
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:13px;
+  background:rgba(255,255,255,.08);
+  color:#c5d1e0;
+  font-weight:700;
 }
-
-nav button.active{background:#17694f}
-
-input,textarea{
-  width:100%;
-  padding:14px;
-  border-radius:10px;
-  background:#172238;
+.nav button.active{
   color:white;
-  border:1px solid #43516c;
-  margin:8px 0;
-  font-size:16px;
+  background:#287de0;
+  border-color:#287de0;
 }
-
-textarea{height:160px;resize:vertical}
-
-.card{
-  background:#172238;
-  border:1px solid #33415e;
-  border-radius:14px;
+.panel{
+  display:none;
+}
+.panel.active{display:block}
+.section-title{
+  font-size:17px;
+  font-weight:750;
+  margin:8px 2px 14px;
+}
+.stats{
+  display:flex;
+  gap:8px;
+  margin-bottom:15px;
+}
+.stat{
+  flex:1;
+  padding:12px 8px;
+  text-align:center;
+  border-radius:13px;
+  background:var(--panel);
+}
+.stat strong{display:block;font-size:21px}
+.stat span{font-size:11px;color:var(--muted)}
+.package{
   padding:15px;
-  margin:12px 0;
+  margin-bottom:12px;
+  border-radius:17px;
+  background:var(--panel);
+  border:1px solid rgba(255,255,255,.09);
+  backdrop-filter:blur(10px);
 }
-
+.package.green{border-left:5px solid #31c879}
+.package.yellow{border-left:5px solid #f4c542}
+.package.red{border-left:5px solid #ff5c65}
+.package-top{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  align-items:center;
+}
+.company{font-size:16px;font-weight:800}
+.duration{font-size:12px;color:#d0d9e6}
+.code-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin:14px 0 10px;
+}
 .code{
-  font-size:30px;
-  font-weight:bold;
-  margin:10px 0;
+  font-size:27px;
+  font-weight:850;
+  letter-spacing:2px;
+  color:#fff;
   word-break:break-all;
 }
-
-.small{
+.copy-btn{
+  flex-shrink:0;
+  border:0;
+  border-radius:10px;
+  padding:9px 12px;
+  background:#287de0;
+  color:white;
   font-size:12px;
-  color:#9aa8c2;
 }
-
+.address{
+  color:#c0ccdc;
+  font-size:13px;
+  line-height:1.6;
+  word-break:break-all;
+}
+.time-info{
+  margin-top:9px;
+  color:#91a2b9;
+  font-size:11px;
+}
 .actions{
   display:flex;
-  gap:7px;
-  flex-wrap:wrap;
-  margin-top:12px;
+  gap:8px;
+  margin-top:13px;
 }
-
-.green{background:#17694f}
-.gray{background:#39465e}
-.red{background:#813c4b}
-
-.hidden{display:none!important}
-
+.actions button{
+  flex:1;
+  border:0;
+  border-radius:10px;
+  padding:10px 6px;
+  color:white;
+  font-size:12px;
+  font-weight:700;
+}
+.picked-btn{background:#159c65}
+.restore-btn{background:#287de0}
+.delete-btn{background:#596579}
 .empty{
-  color:#9aa8c2;
+  padding:35px 15px;
+  text-align:center;
+  color:#9eacc0;
+  background:var(--panel);
+  border-radius:15px;
   font-size:14px;
 }
-
-.time-info{
+textarea{
+  display:block;
+  width:100%;
+  min-height:180px;
+  resize:vertical;
+  padding:14px;
+  border-radius:14px;
+  border:1px solid rgba(255,255,255,.15);
+  outline:none;
+  background:rgba(12,22,37,.85);
+  color:white;
+  line-height:1.6;
+  font-size:14px;
+}
+textarea::placeholder{color:#8090a7}
+.main-btn{
+  width:100%;
+  border:0;
+  border-radius:13px;
+  padding:14px;
   margin-top:12px;
-  padding:12px;
-  border-radius:10px;
-  background:#101a2d;
+  background:#287de0;
+  color:white;
+  font-weight:800;
 }
-
-.time-label{
+.hint{
+  color:#aab7c9;
   font-size:12px;
-  color:#9aa8c2;
-  margin-bottom:5px;
+  line-height:1.7;
+  margin:12px 3px;
 }
-
-.elapsed{
-  font-size:20px;
-  font-weight:bold;
-  font-variant-numeric:tabular-nums;
+.settings-mask{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:10;
+  background:rgba(0,0,0,.65);
+  align-items:center;
+  justify-content:center;
+  padding:18px;
 }
-
-.level-green{
-  color:#39d98a;
-  border-left:4px solid #20b879;
-}
-
-.level-yellow{
-  color:#ffd166;
-  border-left:4px solid #e5a000;
-}
-
-.level-red{
-  color:#ff7373;
-  border-left:4px solid #e34b4b;
-}
-
-.status{
-  display:inline-block;
-  padding:4px 9px;
+.settings-mask.show{display:flex}
+.settings{
+  width:100%;
+  max-width:430px;
+  padding:20px;
   border-radius:20px;
-  font-size:12px;
-  font-weight:bold;
+  background:#1b293e;
+  border:1px solid rgba(255,255,255,.12);
 }
-
-.status-green{
-  color:#39d98a;
-  background:#123d30;
+.settings-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:18px;
+  font-size:18px;
+  font-weight:800;
 }
-
-.status-yellow{
-  color:#ffd166;
-  background:#493b16;
+.close-btn{
+  border:0;
+  background:transparent;
+  color:white;
+  font-size:24px;
 }
-
-.status-red{
-  color:#ff7373;
-  background:#4b2028;
+.setting-label{
+  color:#c4d0df;
+  font-size:13px;
+  margin:15px 0 9px;
 }
-
-button:active{opacity:.8}
+.setting-btn{
+  display:block;
+  width:100%;
+  padding:13px;
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:12px;
+  background:#2b3d57;
+  color:white;
+  margin-top:9px;
+  text-align:center;
+}
+.setting-note{
+  color:#91a2b9;
+  font-size:11px;
+  line-height:1.6;
+  margin-top:12px;
+}
+#wallpaperInput{display:none}
+.toast{
+  position:fixed;
+  left:50%;
+  bottom:30px;
+  transform:translateX(-50%);
+  z-index:30;
+  padding:11px 18px;
+  border-radius:30px;
+  background:#263750;
+  color:white;
+  font-size:13px;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .2s;
+  white-space:nowrap;
+}
+.toast.show{opacity:1}
+@media(max-width:380px){
+  .clock-time{font-size:30px}
+  .import-clock-btn{font-size:11px;padding:7px 8px}
+  .logo{font-size:20px}
+}
 </style>
 </head>
-
 <body>
-<main>
-
-<h1>📦 快来拿快递</h1>
-<div class="sub">快递取件码智能管理 · 1.5</div>
-
-<!-- 实时时钟 -->
-<div class="clock">
-  <div id="clockDate">正在获取日期</div>
-  <div id="clockTime">00:00:00</div>
-  <div class="clock-label">LOCAL TIME · 实时时钟</div>
+<div class="app">
+  <header class="header">
+    <div>
+      <div class="logo">📦 快来拿快递</div>
+      <div class="version">KUAI LAI NA · VERSION 1.7</div>
+    </div>
+    <button class="icon-btn" onclick="openSettings()" aria-label="设置">⚙️</button>
+  </header>
+  <section class="clock-box">
+    <button class="import-clock-btn" onclick="tab('import')">＋ 导入短信</button>
+    <div class="clock-date" id="clockDate">正在读取时间</div>
+    <div class="clock-time" id="clockTime">00:00:00</div>
+  </section>
+  <nav class="nav">
+    <button id="nav-home" class="active" onclick="tab('home')">📦 待取件</button>
+    <button id="nav-history" onclick="tab('history')">🗂 取件历史</button>
+  </nav>
+  <section class="panel active" id="home">
+    <div class="stats">
+      <div class="stat"><strong id="activeCount">0</strong><span>待取件</span></div>
+      <div class="stat"><strong id="greenCount">0</strong><span>12小时内</span></div>
+      <div class="stat"><strong id="redCount">0</strong><span>超过24小时</span></div>
+    </div>
+    <div class="section-title">我的待取包裹</div>
+    <div id="activeList"></div>
+  </section>
+  <section class="panel" id="history">
+    <div class="section-title">已取件记录</div>
+    <div id="historyList"></div>
+    <button class="main-btn" style="background:#596579" onclick="clearHistory()">清空取件历史</button>
+  </section>
+  <section class="panel" id="import">
+    <div class="section-title">📩 导入快递短信</div>
+    <textarea id="smsText" placeholder="请粘贴快递短信内容……
+例如：
+【丰巢】凭取件码587439至金山路46号地库妈妈驿站内3号丰巢柜取件。"></textarea>
+    <button class="main-btn" onclick="importSMS()">自动识别并导入</button>
+    <div class="hint">
+      支持一次粘贴多条短信。系统会自动识别快递平台、取件码和取件地址。相同平台和取件码不会重复添加，即使已经标记为已取件也不会重复添加。
+    </div>
+  </section>
 </div>
-
-<nav>
-  <button type="button" class="active"
-    onclick="tab('home',this)">待取件</button>
-
-  <button type="button"
-    onclick="tab('history',this)">取件历史</button>
-
-  <button type="button"
-    onclick="tab('import',this)">导入短信</button>
-</nav>
-
-<section id="home">
-  <h3>待取包裹 <span id="n1">(0)</span></h3>
-  <div id="active"></div>
-</section>
-
-<section id="history" class="hidden">
-  <h3>取件历史 <span id="n2">(0)</span></h3>
-  <div id="old"></div>
-  <button type="button" class="red" onclick="clearHistory()">
-    清空历史
-  </button>
-</section>
-
-<section id="import" class="hidden">
-  <h3>短信导入</h3>
-
-  <textarea id="sms"
-    placeholder="粘贴快递短信内容，可以一次粘贴多条短信……"></textarea>
-
-  <button type="button" onclick="importSMS()">
-    自动识别并导入
-  </button>
-
-  <p class="small">
-    支持妈妈驿站、韵达超市、巧目快派、丰巢、兔喜生活、
-    欢猫驿站、顺丰、京东、中通、圆通、申通、极兔、
-    邮政、德邦、菜鸟等。
-  </p>
-</section>
-
-</main>
-
+<div class="settings-mask" id="settingsMask" onclick="maskClose(event)">
+  <div class="settings">
+    <div class="settings-head">
+      <span>⚙️ 设置</span>
+      <button class="close-btn" onclick="closeSettings()">×</button>
+    </div>
+    <div class="setting-label">背景壁纸</div>
+    <button class="setting-btn" onclick="document.getElementById('wallpaperInput').click()">🖼 从 iPhone 相册选择照片</button>
+    <input id="wallpaperInput" type="file" accept="image/*">
+    <button class="setting-btn" onclick="restoreWallpaper()">恢复默认背景</button>
+    <div class="setting-note">
+      选择的照片会保存在当前 iPhone 浏览器中。重新打开网页后，通常仍会保留。请勿清除 Safari 网站数据，否则可能需要重新选择壁纸。
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
 <script>
 (function(){
-
 'use strict';
-
 var KEY='kuaiqudao_v11';
-var db;
-
-try{
-  db=JSON.parse(localStorage.getItem(KEY));
-
-  if(!db || typeof db!=='object'){
-    throw new Error('数据为空');
+var DB_NAME='kuailainakuai递_wallpaper';
+var DB_STORE='settings';
+var db={active:[],history:[]};
+var wallpaperURL=null;
+function load(){
+  try{
+    var raw=localStorage.getItem(KEY);
+    if(raw){
+      var saved=JSON.parse(raw);
+      if(saved && Array.isArray(saved.active) && Array.isArray(saved.history)){
+        db=saved;
+      }
+    }
+  }catch(e){
+    console.error('读取包裹数据失败',e);
   }
-
   if(!Array.isArray(db.active))db.active=[];
   if(!Array.isArray(db.history))db.history=[];
-
-}catch(e){
-  db={active:[],history:[]};
 }
-
-// 保存数据
 function save(){
   try{
     localStorage.setItem(KEY,JSON.stringify(db));
   }catch(e){
-    alert('保存失败，请检查浏览器存储空间或隐私设置');
+    toast('保存失败，请检查浏览器存储空间');
   }
-
   render();
 }
-
-// 时间补零
-function two(n){
-  return n<10?'0'+n:String(n);
+function toast(message){
+  var el=document.getElementById('toast');
+  el.textContent=message;
+  el.classList.add('show');
+  clearTimeout(toast.timer);
+  toast.timer=setTimeout(function(){
+    el.classList.remove('show');
+  },2200);
 }
-
-// 实时时钟
 function updateClock(){
-
   var now=new Date();
-
-  var date=document.getElementById('clockDate');
-  var time=document.getElementById('clockTime');
-
-  if(!date || !time)return;
-
-  var weekdays='日一二三四五六';
-
-  date.textContent=
-    now.getFullYear()+'年'+
-    (now.getMonth()+1)+'月'+
-    now.getDate()+'日 星期'+
-    weekdays.charAt(now.getDay());
-
-  time.textContent=
-    two(now.getHours())+':'+
-    two(now.getMinutes())+':'+
-    two(now.getSeconds());
+  var pad=function(n){return String(n).padStart(2,'0')};
+  var weekdays=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+  document.getElementById('clockDate').textContent=
+    now.getFullYear()+'年'+pad(now.getMonth()+1)+'月'+pad(now.getDate())+'日 '+weekdays[now.getDay()];
+  document.getElementById('clockTime').textContent=
+    pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds());
 }
-
-updateClock();
-setInterval(updateClock,1000);
-
-// 页面切换
-window.tab=function(id,btn){
-
-  var ids=['home','history','import'];
-  var buttons=document.querySelectorAll('nav button');
-  var i;
-
-  for(i=0;i<ids.length;i++){
-
-    var el=document.getElementById(ids[i]);
-
-    if(ids[i]===id){
-      el.classList.remove('hidden');
-    }else{
-      el.classList.add('hidden');
-    }
-  }
-
-  for(i=0;i<buttons.length;i++){
-    buttons[i].classList.remove('active');
-  }
-
-  if(btn){
-    btn.classList.add('active');
-  }else{
-    var index=ids.indexOf(id);
-
-    if(index>=0 && buttons[index]){
-      buttons[index].classList.add('active');
-    }
-  }
+window.tab=function(id){
+  ['home','history','import'].forEach(function(name){
+    document.getElementById(name).classList.toggle('active',name===id);
+  });
+  document.getElementById('nav-home').classList.toggle('active',id==='home');
+  document.getElementById('nav-history').classList.toggle('active',id==='history');
 };
-
-// 平台识别
-function getPlatform(t){
-
-  var m=t.match(/^\s*【([^】]+)】/);
-
-  if(m)return m[1].trim();
-
-  return companyFallback(t);
+function getPlatform(sms){
+  var m=sms.match(/【([^】]{1,30})】/);
+  return m?m[1]:'快递通知';
 }
-
-function companyFallback(t){
-
-  var companies=[
-    ['妈妈驿站',/妈妈驿站/],
-    ['巧目快派',/巧目快派/],
-    ['欢猫驿站',/欢猫/],
-    ['兔喜生活',/兔喜/],
-    ['菜鸟驿站',/菜鸟/],
-    ['丰巢',/丰巢/],
-    ['快宝驿站',/快宝/],
-    ['顺丰速运',/顺丰|SF速运/i],
-    ['京东物流',/京东/],
-    ['中国邮政',/邮政|EMS/i],
-    ['中通快递',/中通/],
-    ['圆通速递',/圆通/],
-    ['韵达快递',/韵达/],
-    ['申通快递',/申通/],
-    ['极兔速递',/极兔|J&T/i],
-    ['德邦快递',/德邦/]
-  ];
-
-  var i;
-
-  for(i=0;i<companies.length;i++){
-
-    if(companies[i][1].test(t)){
-      return companies[i][0];
-    }
-  }
-
-  return '其他快递/驿站';
-}
-
-// 取件码识别
-function getCode(t){
-
+function getCode(sms){
   var patterns=[
-    /(?:取件码|取货码|提货码|包裹码|开柜码)\s*(?:为|是|[:：])?\s*([A-Z]{1,3}-\d{2,}|[A-Z]?\d{1,2}-\d{2,}|\d{3,10})/i,
-
-    /(?:凭)\s*([A-Z]{1,3}-\d{2,}|[A-Z]?\d{1,2}-\d{2,})\s*取件/i
+    /(?:取件码|取货码|提货码|包裹码|开柜码|取件密码|取货密码)\s*(?:为|是|[:：])?\s*([A-Za-z]?\s*[-－]?\s*\d{3,12}[A-Za-z]?)/i,
+    /凭\s*([A-Za-z]?\s*[-－]?\s*\d{3,12}[A-Za-z]?)\s*(?:至|到|去)/i,
+    /请凭\s*([A-Za-z]?\s*[-－]?\s*\d{3,12}[A-Za-z]?)/i,
+    /凭码\s*([A-Za-z]?\s*[-－]?\s*\d{3,12}[A-Za-z]?)/i,
+    /([A-Za-z]\s*[-－]\s*\d{3,8})\s*取件/i
   ];
-
-  var i,m;
-
-  for(i=0;i<patterns.length;i++){
-
-    m=t.match(patterns[i]);
-
+  for(var i=0;i<patterns.length;i++){
+    var m=sms.match(patterns[i]);
     if(m){
-      return m[1].replace(/\s+/g,'').toUpperCase();
+      return m[1].replace(/\s/g,'').replace(/－/g,'-');
     }
   }
-
-  // 兜底识别
-  var matches=t.match(
-    /[A-Z]{1,2}-\d{2,}|\d{1,2}-\d{2,}|[A-Z]{0,2}\d{6,10}|\d{6,10}[A-Z]{0,2}/gi
-  )||[];
-
-  var valid=[];
-
-  for(i=0;i<matches.length;i++){
-
-    var value=matches[i].toUpperCase();
-
-    if(/^20\d{2}$/.test(value))continue;
-
-    var pos=t.indexOf(matches[i]);
-
-    var before=t.substring(Math.max(0,pos-5),pos);
-
-    if(/尾号\s*$/.test(before))continue;
-
-    valid.push(value);
-  }
-
-  return valid.length?valid[0]:null;
-}
-
-// 地址清理
-function cleanAddress(a){
-
-  return a
-    .replace(/兔喜兔喜/g,'兔喜')
-    .replace(/欢猫驿站欢猫驿站/g,'欢猫驿站')
-    .replace(/妈妈驿站妈妈驿站/g,'妈妈驿站')
-    .replace(/B柜B柜/g,'B柜')
-    .replace(/A柜A柜/g,'A柜')
-    .replace(/\s+/g,' ')
-    .replace(/[，,。；;]+$/,'')
-    .trim();
-}
-
-// 地址识别
-function address(t){
-
-  var patterns=[
-    /(?:已到达|到达|已送达|已到|送至|送到|请到|至)\s*([^，,。；;\n]+)/,
-
-    /到\s*([^，,。；;\n]+?)(?:取件码|取货码|提货码|请凭|凭[A-Z0-9-]+|取您的快递|取件|快递员|p\.fcbox\.com|$)/
-  ];
-
-  var i,m;
-
-  for(i=0;i<patterns.length;i++){
-
-    m=t.match(patterns[i]);
-
-    if(m && m[1]){
-
-      var candidate=m[1]
-        .replace(/^(?:您有包裹|您的包裹|您的快递|包裹)/,'')
-        .trim();
-
-      candidate=candidate.split(
-        /取件码|取货码|提货码|请凭|凭[A-Z0-9-]+|取您的快递|取件|快递员|p\.fcbox\.com/i
-      )[0].trim();
-
-      if(candidate.length>=3){
-        return cleanAddress(candidate);
-      }
-    }
-  }
-
   return '';
 }
-
-// 重复判断
-function key(p){
-
-  return p.company+'|'+
-    p.code.toUpperCase().replace(/\s/g,'');
+function cleanAddress(s){
+  return s
+    .replace(/快递员提醒您/g,'')
+    .replace(/请凭[^，。；;]*?(?:到|至)/g,'')
+    .replace(/凭取件码[^，。；;]*?(?:到|至)/g,'')
+    .replace(/^.*?(?:到|至)/,'')
+    .replace(/取您的快递.*$/,'')
+    .replace(/取件。*$/,'')
+    .replace(/取件，.*$/,'')
+    .replace(/快递员.*$/,'')
+    .replace(/https?:\/\/\S+/g,'')
+    .replace(/[，。；;].*$/,'')
+    .replace(/^\s*[:：]/,'')
+    .trim()
+    .replace(/兔喜兔喜/g,'兔喜')
+    .replace(/B柜B柜/g,'B柜');
 }
-
-// 多条短信分拆
+function getAddress(sms){
+  var patterns=[
+    /(?:到达|已到|送至|放至|存放于|位于)\s*([^。；;\n]+)/,
+    /(?:至|到)\s*([^。；;\n]+?)(?:取件|取您的快递|取快递|，快递员|。快递员|快递员)/,
+    /(?:凭取件码|凭取货码)[^至到]*[至到]\s*([^。；;\n]+)/
+  ];
+  for(var i=0;i<patterns.length;i++){
+    var m=sms.match(patterns[i]);
+    if(m){
+      var a=cleanAddress(m[1]);
+      if(a.length>=3)return a;
+    }
+  }
+  var fallback=sms.match(/((?:[\u4e00-\u9fa5A-Za-z0-9]+)(?:路|街|村|苑|小区|大厦|广场|驿站|柜)[^。；;\n]*)/);
+  return fallback?cleanAddress(fallback[1]):'';
+}
 function splitSMS(text){
-
-  return text.split(/(?=【[^】]+】)/g).filter(function(x){
-    return x.trim().length>0;
+  text=text.replace(/\r/g,'\n');
+  var parts=text.split(/(?=【[^】]+】)/);
+  return parts.map(function(x){return x.trim()}).filter(Boolean);
+}
+function packageKey(item){
+  return String(item.company||'')+'_'+String(item.code||'').toUpperCase();
+}
+function exists(item){
+  var k=packageKey(item);
+  return db.active.concat(db.history).some(function(x){
+    return packageKey(x)===k;
   });
 }
-
-// 导入短信
 window.importSMS=function(){
-
-  var input=document.getElementById('sms');
-  var text=input.value.trim();
-
+  var text=document.getElementById('smsText').value.trim();
   if(!text){
-    alert('请先输入短信');
+    toast('请先粘贴短信内容');
     return;
   }
-
-  var parts=splitSMS(text);
-
+  var messages=splitSMS(text);
   var added=0;
-  var duplicate=0;
-  var invalid=0;
-
-  for(var i=0;i<parts.length;i++){
-
-    var t=parts[i].trim();
-    var code=getCode(t);
-
+  var skipped=0;
+  messages.forEach(function(sms){
+    var code=getCode(sms);
     if(!code){
-      invalid++;
-      continue;
+      skipped++;
+      return;
     }
-
-    var now=Date.now();
-
-    var p={
-      id:String(now)+'_'+String(Math.random()).substring(2),
-      company:getPlatform(t),
+    var item={
+      id:'p_'+Date.now()+'_'+Math.random().toString(36).slice(2,8),
+      company:getPlatform(sms),
       code:code,
-      address:address(t),
-      created:now
+      address:getAddress(sms),
+      created:Date.now(),
+      sms:sms
     };
-
-    var all=db.active.concat(db.history);
-    var exists=false;
-
-    for(var j=0;j<all.length;j++){
-
-      if(key(all[j])===key(p)){
-        exists=true;
-        break;
-      }
+    if(exists(item)){
+      skipped++;
+      return;
     }
-
-    if(exists){
-      duplicate++;
-      continue;
-    }
-
-    db.active.unshift(p);
+    db.active.unshift(item);
     added++;
-  }
-
+  });
   save();
-
-  input.value='';
-
-  alert(
-    '导入完成！\n新增：'+added+
-    ' 条\n重复跳过：'+duplicate+
-    ' 条\n未识别：'+invalid+' 条'
-  );
-
-  window.tab('home');
+  document.getElementById('smsText').value='';
+  if(added>0){
+    toast('成功导入 '+added+' 个包裹'+(skipped?'，跳过 '+skipped+' 条':''));
+    tab('home');
+  }else{
+    toast('没有新增包裹，请检查短信内容或重复记录');
+  }
 };
-
-// 复制取件码
-window.copyCode=function(code){
-
+function formatTime(timestamp){
+  if(!timestamp)return '时间未知';
+  var d=new Date(timestamp);
+  var pad=function(n){return String(n).padStart(2,'0')};
+  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+
+    ' '+pad(d.getHours())+':'+pad(d.getMinutes());
+}
+function getDuration(created){
+  var diff=Math.max(0,Date.now()-Number(created||Date.now()));
+  var hours=Math.floor(diff/3600000);
+  var minutes=Math.floor((diff%3600000)/60000);
+  if(hours>0)return hours+'小时'+minutes+'分钟';
+  return minutes+'分钟';
+}
+function getLevel(created){
+  var hours=(Date.now()-Number(created||Date.now()))/3600000;
+  if(hours<12)return 'green';
+  if(hours<=24)return 'yellow';
+  return 'red';
+}
+function escapeHTML(s){
+  return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+function card(item,isHistory){
+  var level=isHistory?'':getLevel(item.created);
+  var duration=isHistory?'已取件':getDuration(item.created);
+  var html='<article class="package '+level+'">';
+  html+='<div class="package-top">';
+  html+='<div class="company">'+escapeHTML(item.company||'快递通知')+'</div>';
+  html+='<div class="duration">'+duration+'</div>';
+  html+='</div>';
+  html+='<div class="code-row">';
+  html+='<div class="code">'+escapeHTML(item.code)+'</div>';
+  html+='<button class="copy-btn" onclick="copyCode(\''+escapeHTML(item.id)+'\')">复制取件码</button>';
+  html+='</div>';
+  if(item.address){
+    html+='<div class="address">📍 '+escapeHTML(item.address)+'</div>';
+  }
+  html+='<div class="time-info">入库时间：'+formatTime(item.created)+'</div>';
+  if(isHistory){
+    html+='<div class="time-info">取件时间：'+formatTime(item.picked)+'</div>';
+    html+='<div class="actions">';
+    html+='<button class="restore-btn" onclick="restore(\''+escapeHTML(item.id)+'\')">恢复待取</button>';
+    html+='<button class="delete-btn" onclick="removeHistory(\''+escapeHTML(item.id)+'\')">删除记录</button>';
+    html+='</div>';
+  }else{
+    html+='<div class="actions">';
+    html+='<button class="picked-btn" onclick="picked(\''+escapeHTML(item.id)+'\')">✓ 标记已取</button>';
+    html+='<button class="delete-btn" onclick="removeActive(\''+escapeHTML(item.id)+'\')">删除</button>';
+    html+='</div>';
+  }
+  html+='</article>';
+  return html;
+}
+function render(){
+  var activeHTML='';
+  var historyHTML='';
+  var green=0,red=0;
+  db.active.forEach(function(item){
+    var level=getLevel(item.created);
+    if(level==='green')green++;
+    if(level==='red')red++;
+    activeHTML+=card(item,false);
+  });
+  db.history.forEach(function(item){
+    historyHTML+=card(item,true);
+  });
+  document.getElementById('activeList').innerHTML=
+    activeHTML||'<div class="empty">🎉 暂无待取件包裹</div>';
+  document.getElementById('historyList').innerHTML=
+    historyHTML||'<div class="empty">暂无取件历史</div>';
+  document.getElementById('activeCount').textContent=db.active.length;
+  document.getElementById('greenCount').textContent=green;
+  document.getElementById('redCount').textContent=red;
+}
+window.copyCode=function(id){
+  var item=db.active.concat(db.history).find(function(x){return x.id===id});
+  if(!item)return;
+  var code=String(item.code);
   if(navigator.clipboard && window.isSecureContext){
-
     navigator.clipboard.writeText(code).then(function(){
-      alert('取件码已复制');
-    },function(){
+      toast('取件码已复制');
+    }).catch(function(){
       fallbackCopy(code);
     });
-
   }else{
     fallbackCopy(code);
   }
 };
-
 function fallbackCopy(code){
-
   var x=document.createElement('textarea');
-
   x.value=code;
+  x.style.position='fixed';
+  x.style.opacity='0';
   document.body.appendChild(x);
   x.select();
-
   try{
-    document.execCommand('copy');
-    alert('取件码已复制');
+    var ok=document.execCommand('copy');
+    toast(ok?'取件码已复制':'复制失败，请手动复制：'+code);
   }catch(e){
-    alert('复制失败，请手动复制：'+code);
+    toast('复制失败，请手动复制：'+code);
   }
-
   document.body.removeChild(x);
-};
-
-// 标记已取
+}
 window.picked=function(id){
-
-  var i;
-
-  for(i=0;i<db.active.length;i++){
-
-    if(String(db.active[i].id)===String(id))break;
-  }
-
-  if(i>=db.active.length)return;
-
-  var p=db.active.splice(i,1)[0];
-
-  p.picked=Date.now();
-
-  db.history.unshift(p);
-
+  var i=db.active.findIndex(function(x){return x.id===id});
+  if(i<0)return;
+  var item=db.active.splice(i,1)[0];
+  item.picked=Date.now();
+  db.history.unshift(item);
   save();
+  toast('已标记为取件完成');
 };
-
-// 恢复待取
 window.restore=function(id){
-
-  var i;
-
-  for(i=0;i<db.history.length;i++){
-
-    if(String(db.history[i].id)===String(id))break;
-  }
-
-  if(i>=db.history.length)return;
-
-  var p=db.history.splice(i,1)[0];
-
-  delete p.picked;
-
-  db.active.unshift(p);
-
+  var i=db.history.findIndex(function(x){return x.id===id});
+  if(i<0)return;
+  var item=db.history.splice(i,1)[0];
+  delete item.picked;
+  db.active.unshift(item);
   save();
+  toast('已恢复到待取件');
 };
-
-// 删除
-window.remove=function(id,h){
-
-  var a=h?db.history:db.active;
-  var i;
-
-  for(i=0;i<a.length;i++){
-
-    if(String(a[i].id)===String(id))break;
-  }
-
-  if(i<a.length){
-
-    a.splice(i,1);
-
-    save();
-  }
+window.removeActive=function(id){
+  if(!confirm('确定删除这个待取件包裹吗？'))return;
+  db.active=db.active.filter(function(x){return x.id!==id});
+  save();
+  toast('已删除');
 };
-
-// 清空历史
+window.removeHistory=function(id){
+  if(!confirm('确定删除这条历史记录吗？'))return;
+  db.history=db.history.filter(function(x){return x.id!==id});
+  save();
+  toast('已删除记录');
+};
 window.clearHistory=function(){
-
-  if(confirm('确定清空全部取件历史？')){
-
-    db.history=[];
-
-    save();
+  if(!db.history.length){
+    toast('没有历史记录');
+    return;
   }
+  if(!confirm('确定清空全部取件历史吗？此操作无法撤销。'))return;
+  db.history=[];
+  save();
+  toast('取件历史已清空');
 };
-
-// HTML安全处理
-function escapeHTML(value){
-
-  return String(value===undefined?'':value).replace(/[&<>"']/g,function(ch){
-
-    var map={
-      '&':'&amp;',
-      '<':'&lt;',
-      '>':'&gt;',
-      '"':'&quot;',
-      "'":'&#39;'
+/* 设置窗口 */
+window.openSettings=function(){
+  document.getElementById('settingsMask').classList.add('show');
+};
+window.closeSettings=function(){
+  document.getElementById('settingsMask').classList.remove('show');
+};
+window.maskClose=function(event){
+  if(event.target.id==='settingsMask')closeSettings();
+};
+/* IndexedDB：保存用户选择的壁纸 */
+function openWallpaperDB(){
+  return new Promise(function(resolve,reject){
+    if(!window.indexedDB){
+      reject(new Error('当前浏览器不支持本地图片保存'));
+      return;
+    }
+    var request=indexedDB.open(DB_NAME,1);
+    request.onupgradeneeded=function(){
+      var database=request.result;
+      if(!database.objectStoreNames.contains(DB_STORE)){
+        database.createObjectStore(DB_STORE);
+      }
     };
-
-    return map[ch];
+    request.onsuccess=function(){
+      resolve(request.result);
+    };
+    request.onerror=function(){
+      reject(request.error);
+    };
   });
 }
-
-// 时长计算
-function getDuration(start,end){
-
-  var diff=Math.max(0,end-start);
-
-  var totalMinutes=Math.floor(diff/60000);
-
-  var days=Math.floor(totalMinutes/1440);
-
-  var hours=Math.floor((totalMinutes%1440)/60);
-
-  var minutes=totalMinutes%60;
-
-  var result='';
-
-  if(days>0){
-    result+=days+'天';
+function saveWallpaper(blob){
+  return openWallpaperDB().then(function(database){
+    return new Promise(function(resolve,reject){
+      var tx=database.transaction(DB_STORE,'readwrite');
+      tx.objectStore(DB_STORE).put(blob,'wallpaper');
+      tx.oncomplete=function(){
+        database.close();
+        resolve();
+      };
+      tx.onerror=function(){
+        database.close();
+        reject(tx.error);
+      };
+    });
+  });
+}
+function readWallpaper(){
+  return openWallpaperDB().then(function(database){
+    return new Promise(function(resolve,reject){
+      var tx=database.transaction(DB_STORE,'readonly');
+      var request=tx.objectStore(DB_STORE).get('wallpaper');
+      request.onsuccess=function(){
+        database.close();
+        resolve(request.result||null);
+      };
+      request.onerror=function(){
+        database.close();
+        reject(request.error);
+      };
+    });
+  });
+}
+function deleteWallpaper(){
+  return openWallpaperDB().then(function(database){
+    return new Promise(function(resolve,reject){
+      var tx=database.transaction(DB_STORE,'readwrite');
+      tx.objectStore(DB_STORE).delete('wallpaper');
+      tx.oncomplete=function(){
+        database.close();
+        resolve();
+      };
+      tx.onerror=function(){
+        database.close();
+        reject(tx.error);
+      };
+    });
+  });
+}
+function applyWallpaper(blob){
+  if(wallpaperURL){
+    URL.revokeObjectURL(wallpaperURL);
+    wallpaperURL=null;
   }
-
-  if(hours>0 || days>0){
-    result+=hours+'小时';
+  if(blob){
+    wallpaperURL=URL.createObjectURL(blob);
+    document.body.style.backgroundImage='url("'+wallpaperURL+'")';
+  }else{
+    document.body.style.backgroundImage='';
   }
-
-  result+=minutes+'分';
-
-  return result;
 }
-
-// 获取颜色等级
-function getLevel(start,end){
-
-  var hours=(end-start)/3600000;
-
-  if(hours<12){
-    return {
-      name:'正常',
-      css:'level-green',
-      status:'status-green'
-    };
+document.getElementById('wallpaperInput').addEventListener('change',function(event){
+  var file=event.target.files&&event.target.files[0];
+  if(!file)return;
+  if(!file.type || !file.type.startsWith('image/')){
+    toast('请选择图片文件');
+    event.target.value='';
+    return;
   }
-
-  if(hours<=24){
-    return {
-      name:'注意取件',
-      css:'level-yellow',
-      status:'status-yellow'
-    };
+  saveWallpaper(file).then(function(){
+    applyWallpaper(file);
+    toast('壁纸已保存');
+    closeSettings();
+  }).catch(function(error){
+    console.error(error);
+    toast('壁纸保存失败，请稍后重试');
+  });
+  event.target.value='';
+});
+window.restoreWallpaper=function(){
+  if(!confirm('确定恢复默认背景吗？'))return;
+  deleteWallpaper().then(function(){
+    applyWallpaper(null);
+    toast('已恢复默认背景');
+    closeSettings();
+  }).catch(function(error){
+    console.error(error);
+    toast('恢复失败，请稍后重试');
+  });
+};
+function initWallpaper(){
+  readWallpaper().then(function(blob){
+    if(blob)applyWallpaper(blob);
+  }).catch(function(error){
+    console.warn('读取壁纸失败',error);
+  });
+}
+/* 支持快捷指令通过 ?text= 或 ?import= 传入短信 */
+function readURLSMS(){
+  try{
+    var params=new URLSearchParams(location.search);
+    var text=params.get('text')||params.get('import');
+    if(text){
+      document.getElementById('smsText').value=text;
+      tab('import');
+      history.replaceState(null,'',location.pathname);
+    }
+  }catch(e){
+    console.warn('读取短信参数失败',e);
   }
-
-  return {
-    name:'超时提醒',
-    css:'level-red',
-    status:'status-red'
-  };
 }
-
-// 显示包裹卡片
-function card(p,h){
-
-  var start=Number(p.created)||Date.now();
-
-  var end=h?(Number(p.picked)||start):Date.now();
-
-  var level=getLevel(start,end);
-
-  var elapsed=getDuration(start,end);
-
-  var time=new Date(start).toLocaleString();
-
-  var company=escapeHTML(p.company);
-  var code=escapeHTML(p.code);
-  var addr=escapeHTML(p.address||'');
-  var id=escapeHTML(p.id);
-
-  var status=h?
-    '<span class="status '+level.status+'">已取件</span>':
-    '<span class="status '+level.status+'">'+level.name+'</span>';
-
-  return '<div class="card">'+
-
-    '<div class="small">'+company+' · '+status+'</div>'+
-
-    '<div class="code">'+code+'</div>'+
-
-    '<div>'+addr+'</div>'+
-
-    '<div class="time-info '+level.css+'">'+
-
-      '<div class="time-label">入库时间</div>'+
-
-      '<div>'+escapeHTML(time)+'</div>'+
-
-      '<div class="time-label" style="margin-top:10px">已入库时长</div>'+
-
-      '<div class="elapsed">'+escapeHTML(elapsed)+'</div>'+
-
-    '</div>'+
-
-    '<div class="actions">'+
-
-    '<button type="button" onclick="copyCode(\''+code+'\')">复制取件码</button>'+
-
-    (h?
-
-      '<button type="button" class="gray" onclick="restore(\''+id+'\')">恢复待取</button>':
-
-      '<button type="button" class="green" onclick="picked(\''+id+'\')">标记已取</button>'
-
-    )+
-
-    '<button type="button" class="red" onclick="remove(\''+id+'\','+h+')">删除</button>'+
-
-    '</div>'+
-
-    '</div>';
-}
-
-// 页面刷新
-function render(){
-
-  document.getElementById('n1').textContent='('+db.active.length+')';
-
-  document.getElementById('n2').textContent='('+db.history.length+')';
-
-  document.getElementById('active').innerHTML=
-
-    db.active.length?
-
-    db.active.map(function(p){
-      return card(p,false);
-    }).join(''):
-
-    '<p class="empty">暂无待取包裹</p>';
-
-  document.getElementById('old').innerHTML=
-
-    db.history.length?
-
-    db.history.map(function(p){
-      return card(p,true);
-    }).join(''):
-
-    '<p class="empty">暂无取件历史</p>';
-}
-
-// 每分钟更新一次入库时长
-setInterval(function(){
-
-  render();
-
-},60000);
-
-// 快捷指令导入
-var incoming='';
-
-try{
-
-  var params=new URLSearchParams(window.location.search);
-
-  incoming=params.get('text')||params.get('import')||'';
-
-}catch(e){}
-
-if(incoming){
-
-  document.getElementById('sms').value=incoming;
-
-  window.tab('import');
-
-  window.history.replaceState({},'',window.location.pathname);
-}
-
+/* 初始化 */
+load();
 render();
-
+updateClock();
+setInterval(updateClock,1000);
+setInterval(render,60000);
+initWallpaper();
+readURLSMS();
 })();
 </script>
-
 </body>
 </html>
