@@ -117,6 +117,7 @@ function companyFallback(t){
 }
 
 // 取件码：支持普通数字、字母数字、带横杠的编码
+
 function getCode(t){
   const patterns=[
     /(?:取件码|取货码|提货码|包裹码|开柜码|验证码|凭码)\s*(?:为|是|[:：])?\s*([A-Z]{1,3}-\d{2,}|[A-Z]?\d{1,2}-\d{2,}|\d{3,10})/i,
@@ -128,17 +129,15 @@ function getCode(t){
     if(m)return m[1].replace(/\s+/g,'').toUpperCase();
   }
 
-  // 兼容未出现“取件码”字样的短信
-  const matches=[...t.matchAll(
-    /(?<![\d])(?:[A-Z]{1,2}-\d{2,}|\d{1,2}-\d{2,}|[A-Z]{0,2}\d{4,10}|\d{4,10}[A-Z]{0,2})(?![\d])/gi
-  )];
+  const matches=t.match(
+    /[A-Z]{1,2}-\d{2,}|\d{1,2}-\d{2,}|[A-Z]{0,2}\d{4,10}|\d{4,10}[A-Z]{0,2}/gi
+  )||[];
 
-  const valid=matches
-    .map(x=>x[0].toUpperCase())
-    .filter(x=>!/^20\d{2}$/.test(x));
+  const valid=matches.filter(x=>!/^20\d{2}$/.test(x));
 
-  return valid.length?valid[valid.length-1]:null;
+  return valid.length?valid[valid.length-1].toUpperCase():null;
 }
+
 
 // 提取短信地址
 function address(t){
