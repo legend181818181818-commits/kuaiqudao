@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#111827">
-<title>快取岛 1.2</title>
+<title>快取岛 1.3</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:20px;background:#0b1020;color:white;font-family:Arial,"PingFang SC",sans-serif}
@@ -14,8 +14,9 @@ h1{font-size:28px}
 nav{display:flex;gap:8px;margin:20px 0}
 button{border:0;border-radius:10px;padding:12px;background:#315fa8;color:white;font-weight:bold;cursor:pointer}
 nav button{flex:1}
-input,textarea{width:100%;padding:14px;border-radius:10px;background:#172238;color:white;border:1px solid #43516c;margin:8px 0}
-textarea{height:160px}
+nav button.active{background:#17694f}
+input,textarea{width:100%;padding:14px;border-radius:10px;background:#172238;color:white;border:1px solid #43516c;margin:8px 0;font-size:16px}
+textarea{height:160px;resize:vertical}
 .card{background:#172238;border:1px solid #33415e;border-radius:14px;padding:15px;margin:12px 0}
 .code{font-size:30px;font-weight:bold;margin:10px 0;word-break:break-all}
 .small{font-size:12px;color:#9aa8c2}
@@ -23,47 +24,51 @@ textarea{height:160px}
 .green{background:#17694f}
 .gray{background:#39465e}
 .red{background:#813c4b}
-.hidden{display:none}
+.hidden{display:none!important}
+.empty{color:#9aa8c2;font-size:14px}
 </style>
 </head>
 <body>
 <main>
 <h1>📦 快取岛</h1>
-<div class="sub">快递取件码智能管理 · 1.2</div>
+<div class="sub">快递取件码智能管理 · 1.3</div>
 
 <nav>
-<button onclick="tab('home')">待取件</button>
-<button onclick="tab('history')">取件历史</button>
-<button onclick="tab('import')">导入短信</button>
+<button type="button" class="active" onclick="tab('home',this)">待取件</button>
+<button type="button" onclick="tab('history',this)">取件历史</button>
+<button type="button" onclick="tab('import',this)">导入短信</button>
 </nav>
 
 <section id="home">
-<h3>待取包裹 <span id="n1"></span></h3>
+<h3>待取包裹 <span id="n1">(0)</span></h3>
 <div id="active"></div>
 </section>
 
 <section id="history" class="hidden">
-<h3>取件历史 <span id="n2"></span></h3>
+<h3>取件历史 <span id="n2">(0)</span></h3>
 <div id="old"></div>
-<button class="red" onclick="clearHistory()">清空历史</button>
+<button type="button" class="red" onclick="clearHistory()">清空历史</button>
 </section>
 
 <section id="import" class="hidden">
 <h3>短信导入</h3>
-<textarea id="sms" placeholder="粘贴快递短信内容，支持一次导入多条短信……"></textarea>
-<button onclick="importSMS()">自动识别并导入</button>
-<p class="small">
-支持妈妈驿站、韵达超市、巧目快派、丰巢、兔喜生活、欢猫驿站，以及顺丰、京东、中通、圆通、申通、极兔、邮政、德邦、菜鸟等。
-</p>
+<textarea id="sms" placeholder="粘贴快递短信内容，可以一次粘贴多条短信……"></textarea>
+<button type="button" onclick="importSMS()">自动识别并导入</button>
+<p class="small">支持妈妈驿站、韵达超市、巧目快派、丰巢、兔喜生活、欢猫驿站、顺丰、京东、中通、圆通、申通、极兔、邮政、德邦、菜鸟等。</p>
 </section>
 </main>
 
 <script>
-const KEY='kuaiqudao_v11';
+(function(){
 
-let db;
+'use strict';
+
+var KEY='kuaiqudao_v11';
+var db;
+
 try{
-  db=JSON.parse(localStorage.getItem(KEY))||{active:[],history:[]};
+  db=JSON.parse(localStorage.getItem(KEY));
+  if(!db || typeof db!=='object')throw new Error('数据为空');
   if(!Array.isArray(db.active))db.active=[];
   if(!Array.isArray(db.history))db.history=[];
 }catch(e){
@@ -71,27 +76,42 @@ try{
 }
 
 function save(){
-  localStorage.setItem(KEY,JSON.stringify(db));
+  try{
+    localStorage.setItem(KEY,JSON.stringify(db));
+  }catch(e){
+    alert('保存失败，请检查浏览器存储空间或隐私设置');
+  }
   render();
 }
 
-function tab(id){
-  ['home','history','import'].forEach(x=>{
-    document.getElementById(x).classList.toggle('hidden',x!==id);
-  });
-}
+window.tab=function(id,btn){
+  var ids=['home','history','import'];
+  var i;
+  for(i=0;i<ids.length;i++){
+    var el=document.getElementById(ids[i]);
+    if(el){
+      if(ids[i]===id)el.classList.remove('hidden');
+      else el.classList.add('hidden');
+    }
+  }
 
-// 识别短信开头的真实平台名称
+  var buttons=document.querySelectorAll('nav button');
+  for(i=0;i<buttons.length;i++){
+    buttons[i].classList.remove('active');
+  }
+  if(btn)btn.classList.add('active');
+  else if(buttons[ids.indexOf(id)])buttons[ids.indexOf(id)].classList.add('active');
+};
+
+// 平台识别：优先读取短信开头的【平台】
 function getPlatform(t){
-  const m=t.match(/^\s*【([^】]+)】/);
+  var m=t.match(/^\s*【([^】]+)】/);
   if(m)return m[1].trim();
-
   return companyFallback(t);
 }
 
-// 没有短信平台标签时，才从内容判断
 function companyFallback(t){
-  const companies=[
+  var companies=[
     ['妈妈驿站',/妈妈驿站/],
     ['巧目快派',/巧目快派/],
     ['欢猫驿站',/欢猫/],
@@ -99,62 +119,64 @@ function companyFallback(t){
     ['菜鸟驿站',/菜鸟/],
     ['丰巢',/丰巢/],
     ['快宝驿站',/快宝/],
-    ['顺丰速运',/顺丰|SF速运/],
+    ['顺丰速运',/顺丰|SF速运/i],
     ['京东物流',/京东/],
-    ['中国邮政',/邮政|EMS/],
+    ['中国邮政',/邮政|EMS/i],
     ['中通快递',/中通/],
     ['圆通速递',/圆通/],
     ['韵达快递',/韵达/],
     ['申通快递',/申通/],
-    ['极兔速递',/极兔|J&T/],
+    ['极兔速递',/极兔|J&T/i],
     ['德邦快递',/德邦/]
   ];
 
-  for(const [name,re] of companies){
-    if(re.test(t))return name;
+  var i;
+  for(i=0;i<companies.length;i++){
+    if(companies[i][1].test(t))return companies[i][0];
   }
   return '其他快递/驿站';
 }
 
-// 取件码：支持普通数字、字母数字、带横杠的编码
-
+// 兼容旧版 Safari，不使用后行断言
 function getCode(t){
-  const patterns=[
+  var patterns=[
     /(?:取件码|取货码|提货码|包裹码|开柜码|验证码|凭码)\s*(?:为|是|[:：])?\s*([A-Z]{1,3}-\d{2,}|[A-Z]?\d{1,2}-\d{2,}|\d{3,10})/i,
     /凭\s*([A-Z]{1,3}-\d{2,}|\d{1,2}-\d{2,})\s*取件/i
   ];
 
-  for(const re of patterns){
-    const m=t.match(re);
+  var i,m;
+  for(i=0;i<patterns.length;i++){
+    m=t.match(patterns[i]);
     if(m)return m[1].replace(/\s+/g,'').toUpperCase();
   }
 
-  const matches=t.match(
+  var matches=t.match(
     /[A-Z]{1,2}-\d{2,}|\d{1,2}-\d{2,}|[A-Z]{0,2}\d{4,10}|\d{4,10}[A-Z]{0,2}/gi
   )||[];
 
-  const valid=matches.filter(x=>!/^20\d{2}$/.test(x));
+  var valid=[];
+  for(i=0;i<matches.length;i++){
+    if(!/^20\d{2}$/.test(matches[i])){
+      valid.push(matches[i].toUpperCase());
+    }
+  }
 
-  return valid.length?valid[valid.length-1].toUpperCase():null;
+  return valid.length?valid[valid.length-1]:null;
 }
 
-
-// 提取短信地址
+// 地址识别
 function address(t){
-  const markers=/(?:已到达|已到|到达|已送达|送至|送到|请到|至|到)/g;
-  let m;
+  var markers=/(?:已到达|到达|已送达|送至|送到|已到|请到|至|到)/g;
+  var m;
 
   while((m=markers.exec(t))!==null){
-    let candidate=t.slice(m.index+m[0].length);
+    var candidate=t.substring(m.index+m[0].length);
 
-    // 遇到标点、取件提示或链接时结束地址
     candidate=candidate.split(
-      /[，,。；;\n]|取件码|取货码|提货码|请凭|凭[A-Z0-9-]+|取您的快递|取件|快递员|p\.fcbox\.com/i
+      /[，,。；;\n]|取件码|取货码|提货码|请凭|凭[A-Z0-9-]+|取您的快递|快递员|p\.fcbox\.com/i
     )[0];
 
     candidate=candidate.trim();
-
-    // 去掉开头多余文字
     candidate=candidate.replace(/^(?:您有包裹|您的包裹)/,'').trim();
 
     if(candidate.length>=3){
@@ -165,7 +187,6 @@ function address(t){
   return '';
 }
 
-// 清理重复文字
 function cleanAddress(a){
   return a
     .replace(/兔喜兔喜/g,'兔喜')
@@ -178,61 +199,68 @@ function cleanAddress(a){
     .trim();
 }
 
-// 去重键：平台 + 取件码
 function key(p){
   return p.company+'|'+p.code.toUpperCase().replace(/\s/g,'');
 }
 
-// 拆分多条短信
 function splitSMS(text){
-  return text
-    .split(/(?=【[^】]+】)/g)
-    .map(x=>x.trim())
-    .filter(Boolean);
+  return text.split(/(?=【[^】]+】)/g).filter(function(x){
+    return x.trim().length>0;
+  });
 }
 
-// 导入短信
-function importSMS(){
-  const text=document.getElementById('sms').value.trim();
+window.importSMS=function(){
+  var input=document.getElementById('sms');
+  var text=input.value.trim();
 
   if(!text){
     alert('请先输入短信');
     return;
   }
 
-  const parts=splitSMS(text);
-  let added=0;
-  let duplicate=0;
-  let invalid=0;
+  var parts=splitSMS(text);
+  var added=0,duplicate=0,invalid=0;
+  var i;
 
-  parts.forEach(t=>{
-    const code=getCode(t);
+  for(i=0;i<parts.length;i++){
+    var t=parts[i].trim();
+    var code=getCode(t);
 
     if(!code){
       invalid++;
-      return;
+      continue;
     }
 
-    const p={
-      id:Date.now()+Math.random(),
+    var p={
+      id:String(Date.now())+'_'+String(Math.random()).substring(2),
       company:getPlatform(t),
       code:code,
       address:address(t),
       created:Date.now()
     };
 
-    if([...db.active,...db.history].some(x=>key(x)===key(p))){
+    var all=db.active.concat(db.history);
+    var exists=false;
+    var j;
+
+    for(j=0;j<all.length;j++){
+      if(key(all[j])===key(p)){
+        exists=true;
+        break;
+      }
+    }
+
+    if(exists){
       duplicate++;
-      return;
+      continue;
     }
 
     db.active.unshift(p);
     added++;
-  });
+  }
 
   save();
-
-  document.getElementById('sms').value='';
+  input.value='';
 
   alert(
     '导入完成！\n新增：'+added+
@@ -240,86 +268,145 @@ function importSMS(){
     ' 条\n未识别：'+invalid+' 条'
   );
 
-  tab('home');
-}
+  window.tab('home');
+};
 
-// 安全处理网页显示文字
-function escapeHTML(value){
-  return String(value??'').replace(/[&<>"']/g,ch=>({
-    '&':'&amp;',
-    '<':'&lt;',
-    '>':'&gt;',
-    '"':'&quot;',
-    "'":'&#39;'
-  }[ch]));
-}
-
-function copyCode(code){
-  if(navigator.clipboard&&window.isSecureContext){
-    navigator.clipboard.writeText(code).then(
-      ()=>alert('取件码已复制'),
-      ()=>fallbackCopy(code)
-    );
+window.copyCode=function(code){
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(code).then(function(){
+      alert('取件码已复制');
+    },function(){
+      fallbackCopy(code);
+    });
   }else{
     fallbackCopy(code);
   }
-}
+};
 
 function fallbackCopy(code){
-  const x=document.createElement('textarea');
+  var x=document.createElement('textarea');
   x.value=code;
   document.body.appendChild(x);
   x.select();
-  document.execCommand('copy');
-  x.remove();
-  alert('已复制');
+  try{
+    document.execCommand('copy');
+    alert('取件码已复制');
+  }catch(e){
+    alert('复制失败，请手动复制：'+code);
+  }
+  document.body.removeChild(x);
 }
 
-function picked(id){
-  const i=db.active.findIndex(x=>String(x.id)===String(id));
-  if(i<0)return;
+window.picked=function(id){
+  var i;
+  for(i=0;i<db.active.length;i++){
+    if(String(db.active[i].id)===String(id))break;
+  }
+  if(i>=db.active.length)return;
 
-  const p=db.active.splice(i,1)[0];
+  var p=db.active.splice(i,1)[0];
   p.picked=Date.now();
   db.history.unshift(p);
   save();
-}
+};
 
-function restore(id){
-  const i=db.history.findIndex(x=>String(x.id)===String(id));
-  if(i<0)return;
+window.restore=function(id){
+  var i;
+  for(i=0;i<db.history.length;i++){
+    if(String(db.history[i].id)===String(id))break;
+  }
+  if(i>=db.history.length)return;
 
-  const p=db.history.splice(i,1)[0];
+  var p=db.history.splice(i,1)[0];
   delete p.picked;
   db.active.unshift(p);
   save();
-}
+};
 
-function remove(id,h){
-  const a=h?db.history:db.active;
-  const i=a.findIndex(x=>String(x.id)===String(id));
+window.remove=function(id,h){
+  var a=h?db.history:db.active;
+  var i;
 
-  if(i>=0){
+  for(i=0;i<a.length;i++){
+    if(String(a[i].id)===String(id))break;
+  }
+
+  if(i<a.length){
     a.splice(i,1);
     save();
   }
-}
+};
 
-function clearHistory(){
+window.clearHistory=function(){
   if(confirm('确定清空全部取件历史？')){
     db.history=[];
     save();
   }
+};
+
+function escapeHTML(value){
+  return String(value===undefined?'':value).replace(/[&<>"']/g,function(ch){
+    var map={
+      '&':'&amp;',
+      '<':'&lt;',
+      '>':'&gt;',
+      '"':'&quot;',
+      "'":'&#39;'
+    };
+    return map[ch];
+  });
 }
 
 function card(p,h){
-  const time=new Date(h?p.picked:p.created).toLocaleString();
+  var time=new Date(h?p.picked:p.created).toLocaleString();
+  var code=escapeHTML(p.code);
+  var company=escapeHTML(p.company);
+  var addr=escapeHTML(p.address||'');
+  var id=escapeHTML(p.id);
 
-  const code=escapeHTML(p.code);
-  const company=escapeHTML(p.company);
-  const addr=escapeHTML(p.address||'');
-  const id=escapeHTML(p.id);
+  return '<div class="card">'+
+    '<div class="small">'+company+' · '+(h?'已取件':'待取件')+'</div>'+
+    '<div class="code">'+code+'</div>'+
+    '<div>'+addr+'</div>'+
+    '<div class="small">'+escapeHTML(time)+'</div>'+
+    '<div class="actions">'+
+    '<button type="button" onclick="copyCode(\''+code+'\')">复制取件码</button>'+
+    (h?
+      '<button type="button" class="gray" onclick="restore(\''+id+'\')">恢复待取</button>':
+      '<button type="button" class="green" onclick="picked(\''+id+'\')">标记已取</button>'
+    )+
+    '<button type="button" class="red" onclick="remove(\''+id+'\','+h+')">删除</button>'+
+    '</div></div>';
+}
 
-  return `<div class="card">
-    <div class="small">${company} · ${h?'已取件':'待取件'}</div>
-    <div
+function render(){
+  document.getElementById('n1').textContent='('+db.active.length+')';
+  document.getElementById('n2').textContent='('+db.history.length+')';
+
+  document.getElementById('active').innerHTML=
+    db.active.length?
+    db.active.map(function(p){return card(p,false);}).join(''):
+    '<p class="empty">暂无待取包裹</p>';
+
+  document.getElementById('old').innerHTML=
+    db.history.length?
+    db.history.map(function(p){return card(p,true);}).join(''):
+    '<p class="empty">暂无取件历史</p>';
+}
+
+// 快捷指令导入
+var params=new URLSearchParams(window.location.search);
+var incoming=params.get('text')||params.get('import');
+
+if(incoming){
+  document.getElementById('sms').value=incoming;
+  window.tab('import');
+  window.history.replaceState({},'',window.location.pathname);
+}
+
+render();
+
+})();
+</script>
+</body>
+</html>
