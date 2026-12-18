@@ -1,4 +1,4 @@
-快取岛 1.4 — index.html
+快来拿快递 1.5 — index.html
 
 <!DOCTYPE html>
 <html lang="zh-CN">
@@ -6,39 +6,194 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#111827">
-<title>快取岛 1.4</title>
+<title>快来拿快递 1.5</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:20px;background:#0b1020;color:white;font-family:Arial,"PingFang SC",sans-serif}
+
+body{
+  margin:0;
+  padding:20px;
+  background:#0b1020;
+  color:white;
+  font-family:Arial,"PingFang SC",sans-serif;
+}
+
 main{max-width:600px;margin:auto}
+
 h1{font-size:28px;margin-bottom:6px}
+
 .sub{color:#9aa8c2}
-.clock{margin-top:18px;padding:20px;background:#172238;border:1px solid #33415e;border-radius:16px;text-align:center}
-#clockDate{color:#9aa8c2;font-size:14px;margin-bottom:8px}
-#clockTime{font-size:38px;font-weight:bold;letter-spacing:2px;font-variant-numeric:tabular-nums}
-.clock-label{color:#71809c;font-size:10px;margin-top:8px;letter-spacing:2px}
-nav{display:flex;gap:8px;margin:20px 0}
-button{border:0;border-radius:10px;padding:12px;background:#315fa8;color:white;font-weight:bold;cursor:pointer}
-nav button{flex:1;padding:12px 6px}
+
+.clock{
+  margin-top:18px;
+  padding:20px;
+  background:#172238;
+  border:1px solid #33415e;
+  border-radius:16px;
+  text-align:center;
+}
+
+#clockDate{
+  color:#9aa8c2;
+  font-size:14px;
+  margin-bottom:8px;
+}
+
+#clockTime{
+  font-size:38px;
+  font-weight:bold;
+  letter-spacing:2px;
+  font-variant-numeric:tabular-nums;
+}
+
+.clock-label{
+  color:#71809c;
+  font-size:10px;
+  margin-top:8px;
+  letter-spacing:2px;
+}
+
+nav{
+  display:flex;
+  gap:8px;
+  margin:20px 0;
+}
+
+button{
+  border:0;
+  border-radius:10px;
+  padding:12px;
+  background:#315fa8;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+nav button{
+  flex:1;
+  padding:12px 6px;
+}
+
 nav button.active{background:#17694f}
-input,textarea{width:100%;padding:14px;border-radius:10px;background:#172238;color:white;border:1px solid #43516c;margin:8px 0;font-size:16px}
+
+input,textarea{
+  width:100%;
+  padding:14px;
+  border-radius:10px;
+  background:#172238;
+  color:white;
+  border:1px solid #43516c;
+  margin:8px 0;
+  font-size:16px;
+}
+
 textarea{height:160px;resize:vertical}
-.card{background:#172238;border:1px solid #33415e;border-radius:14px;padding:15px;margin:12px 0}
-.code{font-size:30px;font-weight:bold;margin:10px 0;word-break:break-all}
-.small{font-size:12px;color:#9aa8c2}
-.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+
+.card{
+  background:#172238;
+  border:1px solid #33415e;
+  border-radius:14px;
+  padding:15px;
+  margin:12px 0;
+}
+
+.code{
+  font-size:30px;
+  font-weight:bold;
+  margin:10px 0;
+  word-break:break-all;
+}
+
+.small{
+  font-size:12px;
+  color:#9aa8c2;
+}
+
+.actions{
+  display:flex;
+  gap:7px;
+  flex-wrap:wrap;
+  margin-top:12px;
+}
+
 .green{background:#17694f}
 .gray{background:#39465e}
 .red{background:#813c4b}
+
 .hidden{display:none!important}
-.empty{color:#9aa8c2;font-size:14px}
+
+.empty{
+  color:#9aa8c2;
+  font-size:14px;
+}
+
+.time-info{
+  margin-top:12px;
+  padding:12px;
+  border-radius:10px;
+  background:#101a2d;
+}
+
+.time-label{
+  font-size:12px;
+  color:#9aa8c2;
+  margin-bottom:5px;
+}
+
+.elapsed{
+  font-size:20px;
+  font-weight:bold;
+  font-variant-numeric:tabular-nums;
+}
+
+.level-green{
+  color:#39d98a;
+  border-left:4px solid #20b879;
+}
+
+.level-yellow{
+  color:#ffd166;
+  border-left:4px solid #e5a000;
+}
+
+.level-red{
+  color:#ff7373;
+  border-left:4px solid #e34b4b;
+}
+
+.status{
+  display:inline-block;
+  padding:4px 9px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:bold;
+}
+
+.status-green{
+  color:#39d98a;
+  background:#123d30;
+}
+
+.status-yellow{
+  color:#ffd166;
+  background:#493b16;
+}
+
+.status-red{
+  color:#ff7373;
+  background:#4b2028;
+}
+
 button:active{opacity:.8}
 </style>
 </head>
+
 <body>
 <main>
-<h1>📦 快取岛</h1>
-<div class="sub">快递取件码智能管理 · 1.4</div>
+
+<h1>📦 快来拿快递</h1>
+<div class="sub">快递取件码智能管理 · 1.5</div>
 
 <!-- 实时时钟 -->
 <div class="clock">
@@ -48,32 +203,51 @@ button:active{opacity:.8}
 </div>
 
 <nav>
-<button type="button" class="active" onclick="tab('home',this)">待取件</button>
-<button type="button" onclick="tab('history',this)">取件历史</button>
-<button type="button" onclick="tab('import',this)">导入短信</button>
+  <button type="button" class="active"
+    onclick="tab('home',this)">待取件</button>
+
+  <button type="button"
+    onclick="tab('history',this)">取件历史</button>
+
+  <button type="button"
+    onclick="tab('import',this)">导入短信</button>
 </nav>
 
 <section id="home">
-<h3>待取包裹 <span id="n1">(0)</span></h3>
-<div id="active"></div>
+  <h3>待取包裹 <span id="n1">(0)</span></h3>
+  <div id="active"></div>
 </section>
 
 <section id="history" class="hidden">
-<h3>取件历史 <span id="n2">(0)</span></h3>
-<div id="old"></div>
-<button type="button" class="red" onclick="clearHistory()">清空历史</button>
+  <h3>取件历史 <span id="n2">(0)</span></h3>
+  <div id="old"></div>
+  <button type="button" class="red" onclick="clearHistory()">
+    清空历史
+  </button>
 </section>
 
 <section id="import" class="hidden">
-<h3>短信导入</h3>
-<textarea id="sms" placeholder="粘贴快递短信内容，可以一次粘贴多条短信……"></textarea>
-<button type="button" onclick="importSMS()">自动识别并导入</button>
-<p class="small">支持妈妈驿站、韵达超市、巧目快派、丰巢、兔喜生活、欢猫驿站、顺丰、京东、中通、圆通、申通、极兔、邮政、德邦、菜鸟等。</p>
+  <h3>短信导入</h3>
+
+  <textarea id="sms"
+    placeholder="粘贴快递短信内容，可以一次粘贴多条短信……"></textarea>
+
+  <button type="button" onclick="importSMS()">
+    自动识别并导入
+  </button>
+
+  <p class="small">
+    支持妈妈驿站、韵达超市、巧目快派、丰巢、兔喜生活、
+    欢猫驿站、顺丰、京东、中通、圆通、申通、极兔、
+    邮政、德邦、菜鸟等。
+  </p>
 </section>
+
 </main>
 
 <script>
 (function(){
+
 'use strict';
 
 var KEY='kuaiqudao_v11';
@@ -81,29 +255,39 @@ var db;
 
 try{
   db=JSON.parse(localStorage.getItem(KEY));
-  if(!db || typeof db!=='object')throw new Error('数据为空');
+
+  if(!db || typeof db!=='object'){
+    throw new Error('数据为空');
+  }
+
   if(!Array.isArray(db.active))db.active=[];
   if(!Array.isArray(db.history))db.history=[];
+
 }catch(e){
   db={active:[],history:[]};
 }
 
+// 保存数据
 function save(){
   try{
     localStorage.setItem(KEY,JSON.stringify(db));
   }catch(e){
     alert('保存失败，请检查浏览器存储空间或隐私设置');
   }
+
   render();
 }
 
-// 实时时钟，每秒刷新
+// 时间补零
 function two(n){
   return n<10?'0'+n:String(n);
 }
 
+// 实时时钟
 function updateClock(){
+
   var now=new Date();
+
   var date=document.getElementById('clockDate');
   var time=document.getElementById('clockTime');
 
@@ -128,18 +312,21 @@ setInterval(updateClock,1000);
 
 // 页面切换
 window.tab=function(id,btn){
+
   var ids=['home','history','import'];
+  var buttons=document.querySelectorAll('nav button');
   var i;
 
   for(i=0;i<ids.length;i++){
+
     var el=document.getElementById(ids[i]);
-    if(el){
-      if(ids[i]===id)el.classList.remove('hidden');
-      else el.classList.add('hidden');
+
+    if(ids[i]===id){
+      el.classList.remove('hidden');
+    }else{
+      el.classList.add('hidden');
     }
   }
-
-  var buttons=document.querySelectorAll('nav button');
 
   for(i=0;i<buttons.length;i++){
     buttons[i].classList.remove('active');
@@ -149,20 +336,25 @@ window.tab=function(id,btn){
     btn.classList.add('active');
   }else{
     var index=ids.indexOf(id);
+
     if(index>=0 && buttons[index]){
       buttons[index].classList.add('active');
     }
   }
 };
 
-// 平台识别：优先读取短信开头的【平台】
+// 平台识别
 function getPlatform(t){
+
   var m=t.match(/^\s*【([^】]+)】/);
+
   if(m)return m[1].trim();
+
   return companyFallback(t);
 }
 
 function companyFallback(t){
+
   var companies=[
     ['妈妈驿站',/妈妈驿站/],
     ['巧目快派',/巧目快派/],
@@ -183,36 +375,38 @@ function companyFallback(t){
   ];
 
   var i;
+
   for(i=0;i<companies.length;i++){
-    if(companies[i][1].test(t))return companies[i][0];
+
+    if(companies[i][1].test(t)){
+      return companies[i][0];
+    }
   }
 
   return '其他快递/驿站';
 }
 
-// 取件码识别：优先识别明确标记
+// 取件码识别
 function getCode(t){
+
   var patterns=[
     /(?:取件码|取货码|提货码|包裹码|开柜码)\s*(?:为|是|[:：])?\s*([A-Z]{1,3}-\d{2,}|[A-Z]?\d{1,2}-\d{2,}|\d{3,10})/i,
-    /(?:凭)\s*([A-Z]{1,3}-\d{2,}|[A-Z]?\d{1,2}-\d{2,})\s*取件/i,
-    /取件码\s*([A-Z]{1,3}-\d{2,}|[A-Z]?\d{1,2}-\d{2,}|\d{3,10})/i
+
+    /(?:凭)\s*([A-Z]{1,3}-\d{2,}|[A-Z]?\d{1,2}-\d{2,})\s*取件/i
   ];
 
   var i,m;
 
   for(i=0;i<patterns.length;i++){
+
     m=t.match(patterns[i]);
-    if(m)return m[1].replace(/\s+/g,'').toUpperCase();
+
+    if(m){
+      return m[1].replace(/\s+/g,'').toUpperCase();
+    }
   }
 
-  // 兼容“取件码为 123456”等格式
-  var explicit=t.match(
-    /(?:取件码|取货码|提货码|包裹码|开柜码)\s*(?:为|是|[:：])?\s*([A-Z0-9-]{4,12})/i
-  );
-
-  if(explicit)return explicit[1].toUpperCase();
-
-  // 兜底：不使用手机号尾号作为取件码
+  // 兜底识别
   var matches=t.match(
     /[A-Z]{1,2}-\d{2,}|\d{1,2}-\d{2,}|[A-Z]{0,2}\d{6,10}|\d{6,10}[A-Z]{0,2}/gi
   )||[];
@@ -220,12 +414,13 @@ function getCode(t){
   var valid=[];
 
   for(i=0;i<matches.length;i++){
+
     var value=matches[i].toUpperCase();
 
     if(/^20\d{2}$/.test(value))continue;
 
-    // 排除明显属于手机号尾号的数字
     var pos=t.indexOf(matches[i]);
+
     var before=t.substring(Math.max(0,pos-5),pos);
 
     if(/尾号\s*$/.test(before))continue;
@@ -238,6 +433,7 @@ function getCode(t){
 
 // 地址清理
 function cleanAddress(a){
+
   return a
     .replace(/兔喜兔喜/g,'兔喜')
     .replace(/欢猫驿站欢猫驿站/g,'欢猫驿站')
@@ -251,17 +447,21 @@ function cleanAddress(a){
 
 // 地址识别
 function address(t){
+
   var patterns=[
     /(?:已到达|到达|已送达|已到|送至|送到|请到|至)\s*([^，,。；;\n]+)/,
+
     /到\s*([^，,。；;\n]+?)(?:取件码|取货码|提货码|请凭|凭[A-Z0-9-]+|取您的快递|取件|快递员|p\.fcbox\.com|$)/
   ];
 
   var i,m;
 
   for(i=0;i<patterns.length;i++){
+
     m=t.match(patterns[i]);
 
     if(m && m[1]){
+
       var candidate=m[1]
         .replace(/^(?:您有包裹|您的包裹|您的快递|包裹)/,'')
         .trim();
@@ -279,13 +479,16 @@ function address(t){
   return '';
 }
 
-// 相同平台和取件码视为重复
+// 重复判断
 function key(p){
-  return p.company+'|'+p.code.toUpperCase().replace(/\s/g,'');
+
+  return p.company+'|'+
+    p.code.toUpperCase().replace(/\s/g,'');
 }
 
 // 多条短信分拆
 function splitSMS(text){
+
   return text.split(/(?=【[^】]+】)/g).filter(function(x){
     return x.trim().length>0;
   });
@@ -293,6 +496,7 @@ function splitSMS(text){
 
 // 导入短信
 window.importSMS=function(){
+
   var input=document.getElementById('sms');
   var text=input.value.trim();
 
@@ -302,12 +506,13 @@ window.importSMS=function(){
   }
 
   var parts=splitSMS(text);
+
   var added=0;
   var duplicate=0;
   var invalid=0;
-  var i;
 
-  for(i=0;i<parts.length;i++){
+  for(var i=0;i<parts.length;i++){
+
     var t=parts[i].trim();
     var code=getCode(t);
 
@@ -316,19 +521,21 @@ window.importSMS=function(){
       continue;
     }
 
+    var now=Date.now();
+
     var p={
-      id:String(Date.now())+'_'+String(Math.random()).substring(2),
+      id:String(now)+'_'+String(Math.random()).substring(2),
       company:getPlatform(t),
       code:code,
       address:address(t),
-      created:Date.now()
+      created:now
     };
 
     var all=db.active.concat(db.history);
     var exists=false;
-    var j;
 
-    for(j=0;j<all.length;j++){
+    for(var j=0;j<all.length;j++){
+
       if(key(all[j])===key(p)){
         exists=true;
         break;
@@ -345,6 +552,7 @@ window.importSMS=function(){
   }
 
   save();
+
   input.value='';
 
   alert(
@@ -358,19 +566,24 @@ window.importSMS=function(){
 
 // 复制取件码
 window.copyCode=function(code){
+
   if(navigator.clipboard && window.isSecureContext){
+
     navigator.clipboard.writeText(code).then(function(){
       alert('取件码已复制');
     },function(){
       fallbackCopy(code);
     });
+
   }else{
     fallbackCopy(code);
   }
 };
 
 function fallbackCopy(code){
+
   var x=document.createElement('textarea');
+
   x.value=code;
   document.body.appendChild(x);
   x.select();
@@ -383,20 +596,24 @@ function fallbackCopy(code){
   }
 
   document.body.removeChild(x);
-}
+};
 
-// 标记已取件
+// 标记已取
 window.picked=function(id){
+
   var i;
 
   for(i=0;i<db.active.length;i++){
+
     if(String(db.active[i].id)===String(id))break;
   }
 
   if(i>=db.active.length)return;
 
   var p=db.active.splice(i,1)[0];
+
   p.picked=Date.now();
+
   db.history.unshift(p);
 
   save();
@@ -404,47 +621,60 @@ window.picked=function(id){
 
 // 恢复待取
 window.restore=function(id){
+
   var i;
 
   for(i=0;i<db.history.length;i++){
+
     if(String(db.history[i].id)===String(id))break;
   }
 
   if(i>=db.history.length)return;
 
   var p=db.history.splice(i,1)[0];
+
   delete p.picked;
+
   db.active.unshift(p);
 
   save();
 };
 
-// 删除包裹
+// 删除
 window.remove=function(id,h){
+
   var a=h?db.history:db.active;
   var i;
 
   for(i=0;i<a.length;i++){
+
     if(String(a[i].id)===String(id))break;
   }
 
   if(i<a.length){
+
     a.splice(i,1);
+
     save();
   }
 };
 
 // 清空历史
 window.clearHistory=function(){
+
   if(confirm('确定清空全部取件历史？')){
+
     db.history=[];
+
     save();
   }
 };
 
 // HTML安全处理
 function escapeHTML(value){
+
   return String(value===undefined?'':value).replace(/[&<>"']/g,function(ch){
+
     var map={
       '&':'&amp;',
       '<':'&lt;',
@@ -452,60 +682,180 @@ function escapeHTML(value){
       '"':'&quot;',
       "'":'&#39;'
     };
+
     return map[ch];
   });
 }
 
-// 包裹卡片
+// 时长计算
+function getDuration(start,end){
+
+  var diff=Math.max(0,end-start);
+
+  var totalMinutes=Math.floor(diff/60000);
+
+  var days=Math.floor(totalMinutes/1440);
+
+  var hours=Math.floor((totalMinutes%1440)/60);
+
+  var minutes=totalMinutes%60;
+
+  var result='';
+
+  if(days>0){
+    result+=days+'天';
+  }
+
+  if(hours>0 || days>0){
+    result+=hours+'小时';
+  }
+
+  result+=minutes+'分';
+
+  return result;
+}
+
+// 获取颜色等级
+function getLevel(start,end){
+
+  var hours=(end-start)/3600000;
+
+  if(hours<12){
+    return {
+      name:'正常',
+      css:'level-green',
+      status:'status-green'
+    };
+  }
+
+  if(hours<=24){
+    return {
+      name:'注意取件',
+      css:'level-yellow',
+      status:'status-yellow'
+    };
+  }
+
+  return {
+    name:'超时提醒',
+    css:'level-red',
+    status:'status-red'
+  };
+}
+
+// 显示包裹卡片
 function card(p,h){
-  var time=new Date(h?p.picked:p.created).toLocaleString();
-  var code=escapeHTML(p.code);
+
+  var start=Number(p.created)||Date.now();
+
+  var end=h?(Number(p.picked)||start):Date.now();
+
+  var level=getLevel(start,end);
+
+  var elapsed=getDuration(start,end);
+
+  var time=new Date(start).toLocaleString();
+
   var company=escapeHTML(p.company);
+  var code=escapeHTML(p.code);
   var addr=escapeHTML(p.address||'');
   var id=escapeHTML(p.id);
 
+  var status=h?
+    '<span class="status '+level.status+'">已取件</span>':
+    '<span class="status '+level.status+'">'+level.name+'</span>';
+
   return '<div class="card">'+
-    '<div class="small">'+company+' · '+(h?'已取件':'待取件')+'</div>'+
+
+    '<div class="small">'+company+' · '+status+'</div>'+
+
     '<div class="code">'+code+'</div>'+
+
     '<div>'+addr+'</div>'+
-    '<div class="small">'+escapeHTML(time)+'</div>'+
+
+    '<div class="time-info '+level.css+'">'+
+
+      '<div class="time-label">入库时间</div>'+
+
+      '<div>'+escapeHTML(time)+'</div>'+
+
+      '<div class="time-label" style="margin-top:10px">已入库时长</div>'+
+
+      '<div class="elapsed">'+escapeHTML(elapsed)+'</div>'+
+
+    '</div>'+
+
     '<div class="actions">'+
+
     '<button type="button" onclick="copyCode(\''+code+'\')">复制取件码</button>'+
+
     (h?
+
       '<button type="button" class="gray" onclick="restore(\''+id+'\')">恢复待取</button>':
+
       '<button type="button" class="green" onclick="picked(\''+id+'\')">标记已取</button>'
+
     )+
+
     '<button type="button" class="red" onclick="remove(\''+id+'\','+h+')">删除</button>'+
-    '</div></div>';
+
+    '</div>'+
+
+    '</div>';
 }
 
-// 刷新列表
+// 页面刷新
 function render(){
+
   document.getElementById('n1').textContent='('+db.active.length+')';
+
   document.getElementById('n2').textContent='('+db.history.length+')';
 
   document.getElementById('active').innerHTML=
+
     db.active.length?
-    db.active.map(function(p){return card(p,false);}).join(''):
+
+    db.active.map(function(p){
+      return card(p,false);
+    }).join(''):
+
     '<p class="empty">暂无待取包裹</p>';
 
   document.getElementById('old').innerHTML=
+
     db.history.length?
-    db.history.map(function(p){return card(p,true);}).join(''):
+
+    db.history.map(function(p){
+      return card(p,true);
+    }).join(''):
+
     '<p class="empty">暂无取件历史</p>';
 }
 
-// 快捷指令导入：接收短信并预填输入框
+// 每分钟更新一次入库时长
+setInterval(function(){
+
+  render();
+
+},60000);
+
+// 快捷指令导入
 var incoming='';
 
 try{
+
   var params=new URLSearchParams(window.location.search);
+
   incoming=params.get('text')||params.get('import')||'';
+
 }catch(e){}
 
 if(incoming){
+
   document.getElementById('sms').value=incoming;
+
   window.tab('import');
+
   window.history.replaceState({},'',window.location.pathname);
 }
 
@@ -513,5 +863,6 @@ render();
 
 })();
 </script>
+
 </body>
 </html>
